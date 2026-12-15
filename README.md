@@ -4,6 +4,8 @@ Data table for shadcn projects (Tailwind v4), distributed as a **shadcn registry
 
 Sorting · column pinning · resizing · show/hide columns · sticky header · pagination · empty state
 
+Docs and live examples: https://data-table.shipfold.com
+
 ## Install
 
 Requires a project set up with `shadcn init`.
