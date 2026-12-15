@@ -38,6 +38,9 @@ it("server-side demo sorts on the server and returns to page one", async () => {
   await user.click(screen.getByRole("button", { name: "Next page" }));
   expect(await screen.findByText("ORD-006")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Total" }));
-  expect(await screen.findByText("1–5 of 57")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Page 1" })).toHaveAttribute(
+    "aria-current",
+    "page"
+  );
   expect(await screen.findByText("959")).toBeVisible();
 });

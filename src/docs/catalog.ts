@@ -28,12 +28,17 @@ export const EXAMPLES: readonly Page[] = [
   {
     id: "column-pinning",
     label: "Column Pinning",
-    lead: "Keep columns in view while the rest scroll sideways. Hover or focus a header for its pin button.",
+    lead: "Keep columns in view while the rest scroll sideways. A pinned column stays where it is until it reaches the edge. Hover or focus a header for its pin button.",
   },
   {
     id: "column-resizing",
     label: "Column Resizing",
-    lead: "Drag a header edge, or focus it and use the left and right arrow keys. Double-click to reset the width.",
+    lead: "Drag a header edge, or focus it and use the left and right arrow keys. Double-click it to fit the column to its content.",
+  },
+  {
+    id: "column-reordering",
+    label: "Column Reordering",
+    lead: "Drag a header sideways, or focus it and press Alt with the left or right arrow key. Pinned columns stay put.",
   },
   {
     id: "column-visibility",
@@ -48,7 +53,12 @@ export const EXAMPLES: readonly Page[] = [
   {
     id: "pagination",
     label: "Pagination",
-    lead: "Add the footer for page buttons, a row range and a page-size select.",
+    lead: "Put the footer inside the table. Pick a page size from the list, or type any number and press Enter.",
+  },
+  {
+    id: "row-click",
+    label: "Row Click",
+    lead: "Open a record from its row. Rows take focus and answer to Enter, and buttons or links inside a cell keep their own click.",
   },
   {
     id: "server-side",

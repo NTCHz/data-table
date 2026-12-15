@@ -25,8 +25,9 @@ export const Orders = ({ data }: { data: Order[] }) => {
   return (
     <div className="grid gap-4">
       <DataTableColumnToggle table={table} />
-      <DataTable table={table} className="max-h-96" />
-      <DataTablePagination table={table} />
+      <DataTable table={table} className="max-h-96">
+        <DataTablePagination table={table} />
+      </DataTable>
     </div>
   );
 };`;
@@ -34,8 +35,8 @@ export const Orders = ({ data }: { data: Order[] }) => {
 const IMPORTS = `import {
   DataTable,
   DataTableColumnToggle,
-  DataTablePagination,
 } from "@/components/ui/data-table";
+import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import { useDataTable, type DataTableColumnDef } from "@/hooks/use-data-table";`;
 
 export const Introduction: FC = () => (
@@ -63,9 +64,6 @@ export const Introduction: FC = () => (
 
     <H2>Behaviour to know</H2>
     <UL>
-      <li>
-        Pinning moves a column to the edge. It does not freeze it in place.
-      </li>
       <li>
         With nested (grouped) columns, only the bottom header row sticks when a
         column is pinned.
@@ -98,10 +96,11 @@ export const Installation: FC = () => (
     <H2>2. Add the table</H2>
     <CommandTabs args={ADD} />
     <P>
-      This writes <C>data-table.tsx</C> and <C>use-data-table.ts</C>, and
-      installs <C>@tanstack/react-table</C> v9, <C>lucide-react</C> and the
-      shadcn components the table uses. A project on TanStack Table v8 has to
-      migrate first.
+      This writes <C>data-table.tsx</C>, <C>data-table-header.tsx</C>,{" "}
+      <C>data-table-pagination.tsx</C> and <C>use-data-table.ts</C>, and
+      installs <C>@tanstack/react-table</C> v9, <C>@dnd-kit/core</C>,{" "}
+      <C>@dnd-kit/sortable</C>, <C>lucide-react</C> and the shadcn components
+      the table uses. A project on TanStack Table v8 has to migrate first.
     </P>
     <P>
       If you have edited <C>table.tsx</C> or another shadcn file it uses, the
@@ -118,7 +117,7 @@ export const Installation: FC = () => (
 
     <H2>Pin a version</H2>
     <P>Add a release tag to install the same code every time:</P>
-    <CommandTabs args='add "NTCHz/data-table/data-table#v0.1.0"' />
+    <CommandTabs args='add "NTCHz/data-table/data-table#v0.2.0"' />
   </article>
 );
 
@@ -175,6 +174,26 @@ export const ApiReference: FC = () => (
           "Classes for the scroll box. Set a max height here.",
         ],
         ["empty", <C>ReactNode</C>, "Shown when there are no rows."],
+        [
+          "children",
+          <C>ReactNode</C>,
+          "Footer of the table, usually DataTablePagination.",
+        ],
+        [
+          "minRows",
+          <C>number</C>,
+          "Keeps the height of this many rows on a short last page.",
+        ],
+        [
+          "onRowClick",
+          <C>(row) =&gt; void</C>,
+          "Makes rows clickable and focusable.",
+        ],
+        [
+          "enableColumnReorder",
+          <C>boolean</C>,
+          "Set to false to stop headers from being dragged.",
+        ],
       ]}
     />
 
@@ -192,7 +211,7 @@ export const ApiReference: FC = () => (
         [
           "pageSizeOptions",
           <C>number[]</C>,
-          "Choices in the page-size select. Defaults to 10, 25, 50 and 100.",
+          "Page sizes to offer. Defaults to 5, 10, 25, 50, 100 and 200. Client-side tables also offer all rows.",
         ],
       ]}
     />

@@ -7,18 +7,25 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data Table",
-      "description": "Table with sorting, pinning, resizing, column visibility and pagination, on TanStack Table v9.",
-      "dependencies": ["@tanstack/react-table@^9", "lucide-react"],
-      "registryDependencies": [
-        "button",
-        "dropdown-menu",
-        "empty",
-        "native-select",
-        "table"
+      "description": "Table with sorting, pinning, resizing, drag-to-reorder, column visibility and pagination, on TanStack Table v9.",
+      "dependencies": [
+        "@dnd-kit/core@^6",
+        "@dnd-kit/sortable@^10",
+        "@tanstack/react-table@^9",
+        "lucide-react"
       ],
+      "registryDependencies": ["button", "dropdown-menu", "empty", "table"],
       "files": [
         {
           "path": "src/components/ui/data-table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/data-table-header.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/data-table-pagination.tsx",
           "type": "registry:ui"
         },
         {

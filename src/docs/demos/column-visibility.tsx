@@ -1,4 +1,5 @@
 import { DataTable, DataTableColumnToggle } from "@/components/ui/data-table";
+import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import { useDataTable, type DataTableColumnDef } from "@/hooks/use-data-table";
 
 import { orders, type Order } from "./orders";
@@ -26,7 +27,9 @@ const ColumnVisibility = () => {
       <div className="flex justify-end">
         <DataTableColumnToggle table={table} />
       </div>
-      <DataTable table={table} />
+      <DataTable table={table}>
+        <DataTablePagination table={table} />
+      </DataTable>
     </div>
   );
 };

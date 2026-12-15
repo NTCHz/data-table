@@ -1,4 +1,5 @@
-import { DataTable, DataTablePagination } from "@/components/ui/data-table";
+import { DataTable } from "@/components/ui/data-table";
+import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import { useDataTable, type DataTableColumnDef } from "@/hooks/use-data-table";
 import type { PaginationState, SortingState } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
@@ -19,7 +20,7 @@ const fetchOrders = async (sorting: SortingState, page: PaginationState) => {
   const [sort] = sorting;
   const key = sort?.id as keyof Order | undefined;
   const sorted = key
-    ? orders.toSorted((a, b) => {
+    ? [...orders].sort((a, b) => {
         const order = a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0;
         return sort.desc ? -order : order;
       })
@@ -69,13 +70,13 @@ const ServerSide = () => {
   });
 
   return (
-    <div className="grid gap-3">
-      <DataTable
-        table={table}
-        empty={<p className="p-10 text-center text-sm">Loading…</p>}
-      />
-      <DataTablePagination table={table} pageSizeOptions={[5, 10, 25]} />
-    </div>
+    <DataTable
+      table={table}
+      minRows={pagination.pageSize}
+      empty={<p className="p-10 text-center text-sm">Loading…</p>}
+    >
+      <DataTablePagination table={table} />
+    </DataTable>
   );
 };
 

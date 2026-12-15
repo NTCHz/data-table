@@ -1,4 +1,5 @@
 import {
+  columnOrderingFeature,
   columnPinningFeature,
   columnResizingFeature,
   columnSizingFeature,
@@ -16,7 +17,11 @@ import {
   type TableOptions,
 } from "@tanstack/react-table";
 
+// room for a short label, the sort icon and the pin button
+const MIN_COLUMN_SIZE = 60;
+
 const features = tableFeatures({
+  columnOrderingFeature,
   columnPinningFeature,
   columnResizingFeature,
   columnSizingFeature,
@@ -40,6 +45,14 @@ export type DataTableInstance<TData extends RowData> = ReactTable<
   TData
 >;
 
+export type DataTableColumn<TData extends RowData> = ReturnType<
+  DataTableInstance<TData>["getAllLeafColumns"]
+>[number];
+
+export type DataTableHeader<TData extends RowData> = ReturnType<
+  DataTableInstance<TData>["getFlatHeaders"]
+>[number];
+
 export type DataTableOptions<TData extends RowData> = Omit<
   TableOptions<Features, TData>,
   "features"
@@ -50,6 +63,9 @@ export const useDataTable = <TData extends RowData>(
 ): DataTableInstance<TData> =>
   useTable<Features, TData>({
     columnResizeMode: "onChange",
+    renderFallbackValue: "—",
+    sortDescFirst: false,
     ...options,
+    defaultColumn: { minSize: MIN_COLUMN_SIZE, ...options.defaultColumn },
     features,
   });

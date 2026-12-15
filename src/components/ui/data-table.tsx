@@ -2,7 +2,14 @@
 // TanStack column and header objects keep their identity while their getters
 // change, so React Compiler would cache stale sort, pin and size values.
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  columnLabel,
+  DataTableHeaderCell,
+  moveColumn,
+  pinStyle,
+  visibleColumns,
+} from "@/components/ui/data-table-header";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -13,267 +20,226 @@ import {
   Empty,
   EmptyDescription,
   EmptyHeader,
+  EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
-import {
   TableBody,
   TableCell,
-  TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type {
-  DataTableColumnDef,
-  DataTableInstance,
-} from "@/hooks/use-data-table";
+import type { DataTableInstance } from "@/hooks/use-data-table";
 import { cn } from "@/lib/utils";
-import type { RowData } from "@tanstack/react-table";
 import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsUpDown,
-  ChevronUp,
-  Pin,
-  PinOff,
-  Settings2,
-} from "lucide-react";
-import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  horizontalListSortingStrategy,
+  SortableContext,
+} from "@dnd-kit/sortable";
+import type { RowData } from "@tanstack/react-table";
+import { Inbox, Settings2 } from "lucide-react";
+import { useId, type MouseEvent, type ReactNode } from "react";
 
-const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
-const KEYBOARD_RESIZE_STEP = 10;
+// measured: one line of text-sm with py-3 and the row border
+const ROW_HEIGHT = 45;
+// px the pointer travels before a click on a header becomes a drag
+const DRAG_DISTANCE = 6;
 
-type Column<TData extends RowData> = ReturnType<
-  DataTableInstance<TData>["getAllLeafColumns"]
->[number];
+// Base UI renders checkboxes and switches as spans, so tag names are not enough.
+const INTERACTIVE =
+  "a, button, input, select, textarea, label, [role=button], [role=checkbox], [role=switch], [role=radio], [role=combobox], [role=slider]";
 
-type Header<TData extends RowData> = ReturnType<
-  DataTableInstance<TData>["getFlatHeaders"]
->[number];
+const inOrder = <T,>(items: T[], rank: (item: T) => number) =>
+  [...items].sort((a, b) => rank(a) - rank(b));
 
-type WithTable<TData extends RowData> = { table: DataTableInstance<TData> };
-
-const columnLabel = <TData extends RowData>(column: Column<TData>) => {
-  const { header } = column.columnDef as DataTableColumnDef<TData>;
-  return typeof header === "string" ? header : column.id;
-};
-
-const pinStyle = <TData extends RowData>(
-  column: Column<TData>
-): CSSProperties | undefined => {
-  const side = column.getIsPinned();
-  if (!side) return undefined;
-  return side === "start"
-    ? { insetInlineStart: column.getStart("start") }
-    : { insetInlineEnd: column.getAfter("end") };
-};
-
-type DataTableProps<TData extends RowData> = WithTable<TData> & {
+type DataTableProps<TData extends RowData> = {
+  table: DataTableInstance<TData>;
   /** Set a max height here (e.g. `max-h-96`) to scroll rows under the header. */
   className?: string;
   empty?: ReactNode;
+  /** Footer of the table, usually `<DataTablePagination>`. */
+  children?: ReactNode;
+  /** Reserves space for this many rows, so a short last page keeps its height. */
+  minRows?: number;
+  enableColumnReorder?: boolean;
+  onRowClick?: (row: TData) => void;
 };
 
 export const DataTable = <TData extends RowData>({
   table,
   className,
   empty,
+  children,
+  minRows = 0,
+  enableColumnReorder = true,
+  onRowClick,
 }: DataTableProps<TData>) => {
-  const rows = table.getRowModel().rows;
-  const leafColumns = [
-    ...table.getStartVisibleLeafColumns(),
-    ...table.getCenterVisibleLeafColumns(),
-    ...table.getEndVisibleLeafColumns(),
-  ];
-
-  return (
-    <div
-      data-slot="data-table"
-      className={cn(
-        "relative w-full overflow-auto rounded-lg border bg-background",
-        className
-      )}
-    >
-      {/* Not shadcn's <Table>: its own overflow wrapper would capture the sticky header. */}
-      <table
-        className="table-fixed text-sm"
-        style={{ width: `max(100%, ${table.getTotalSize()}px)` }}
-      >
-        <colgroup>
-          {leafColumns.map(column => (
-            <col key={column.id} style={{ width: column.getSize() }} />
-          ))}
-        </colgroup>
-        <TableHeader className="sticky top-0 z-20">
-          {table.getHeaderGroups().map(group => (
-            <TableRow key={group.id} className="hover:bg-transparent">
-              {group.headers.map(header => (
-                <HeaderCell key={header.id} table={table} header={header} />
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {rows.map(row => (
-            // Opaque row colours: pinned cells inherit them to cover what scrolls below.
-            <TableRow
-              key={row.id}
-              className="bg-background hover:bg-muted has-aria-expanded:bg-muted"
-            >
-              {row.getVisibleCells().map(cell => (
-                <TableCell
-                  key={cell.id}
-                  style={pinStyle(cell.column)}
-                  className={cn(
-                    "truncate",
-                    cell.column.getIsPinned() && "sticky z-10 bg-inherit"
-                  )}
-                >
-                  <table.FlexRender cell={cell} />
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </table>
-      {rows.length === 0 && (
-        <div className="sticky left-0">
-          {empty ?? (
-            <Empty>
-              <EmptyHeader>
-                <EmptyTitle>No results</EmptyTitle>
-                <EmptyDescription>There is nothing to show.</EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          )}
-        </div>
-      )}
-    </div>
+  // Without a fixed id, dnd-kit's own counter breaks hydration.
+  const dndId = useId();
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: DRAG_DISTANCE },
+    })
   );
-};
+  const { rows } = table.getRowModel();
+  const columns = visibleColumns(table);
+  const order = new Map(columns.map((column, index) => [column.id, index]));
+  const position = (id: string) => order.get(id) ?? Infinity;
+  const headerGroups = table.getHeaderGroups();
+  const canReorder = enableColumnReorder && headerGroups.length === 1;
+  const missingRows = rows.length > 0 ? Math.max(minRows - rows.length, 0) : 0;
 
-const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
-const SORT_ICON = { asc: ChevronUp, desc: ChevronDown } as const;
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (over && active.id !== over.id)
+      moveColumn(table, String(active.id), String(over.id));
+  };
 
-const HeaderCell = <TData extends RowData>({
-  table,
-  header,
-}: WithTable<TData> & { header: Header<TData> }) => {
-  const { column } = header;
-  // shortcut: group headers do not stick, add offsets here if nested columns need pinning
-  const isLeaf = header.subHeaders.length === 0;
-  const isPinned = isLeaf && column.getIsPinned() !== false;
-  const canSort = isLeaf && column.getCanSort();
-  const sorted = column.getIsSorted();
-  const SortIcon = sorted ? SORT_ICON[sorted] : ChevronsUpDown;
-  const label = columnLabel(column);
-  const content = header.isPlaceholder ? null : (
-    <span className="truncate">
-      <table.FlexRender header={header} />
-    </span>
-  );
-
-  return (
-    <TableHead
-      colSpan={header.colSpan}
-      aria-sort={canSort && sorted ? ARIA_SORT[sorted] : undefined}
-      style={isPinned ? pinStyle(column) : undefined}
-      className={cn(
-        // A collapsed row border scrolls away from a sticky header; the shadow stays.
-        "group/head relative bg-background shadow-[inset_0_-1px_0_var(--border)]",
-        isPinned && "sticky z-10"
-      )}
-    >
-      <div className="flex items-center gap-1">
-        {canSort ? (
-          <button
-            type="button"
-            onClick={column.getToggleSortingHandler()}
-            className="flex min-w-0 items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {content}
-            <SortIcon
-              aria-hidden
-              className={cn(
-                "size-3.5 shrink-0",
-                !sorted && "text-muted-foreground"
-              )}
-            />
-          </button>
-        ) : (
-          content
-        )}
-        {isLeaf && column.getCanPin() && (
-          <button
-            type="button"
-            aria-label={isPinned ? `Unpin ${label}` : `Pin ${label}`}
-            onClick={() => column.pin(isPinned ? false : "start")}
-            className={cn(
-              "ml-auto shrink-0 rounded-sm p-0.5 outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring",
-              !isPinned &&
-                "text-muted-foreground opacity-0 group-hover/head:opacity-100 pointer-coarse:opacity-100"
-            )}
-          >
-            {isPinned ? (
-              <PinOff aria-hidden className="size-3.5" />
-            ) : (
-              <Pin aria-hidden className="size-3.5" />
-            )}
-          </button>
-        )}
-      </div>
-      {isLeaf && column.getCanResize() && (
-        <ResizeHandle table={table} header={header} label={label} />
-      )}
-    </TableHead>
-  );
-};
-
-const ResizeHandle = <TData extends RowData>({
-  table,
-  header,
-  label,
-}: WithTable<TData> & { header: Header<TData>; label: string }) => {
-  const { column } = header;
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (!direction) return;
-    event.preventDefault();
-    table.setColumnSizing(sizing => ({
-      ...sizing,
-      [column.id]: column.getSize() + direction * KEYBOARD_RESIZE_STEP,
-    }));
+  const onClickRow = (event: MouseEvent<HTMLElement>, row: TData) => {
+    const target = event.target as HTMLElement;
+    // Clicks in a menu or dialog opened from a cell bubble here through React.
+    if (!event.currentTarget.contains(target)) return;
+    if (!target.closest(INTERACTIVE)) onRowClick?.(row);
   };
 
   return (
-    <div
-      role="separator"
-      tabIndex={0}
-      aria-orientation="vertical"
-      aria-label={`Resize ${label}`}
-      aria-valuenow={column.getSize()}
-      aria-valuemin={column.columnDef.minSize}
-      aria-valuemax={column.columnDef.maxSize}
-      onMouseDown={header.getResizeHandler()}
-      onTouchStart={header.getResizeHandler()}
-      onDoubleClick={() => column.resetSize()}
-      onKeyDown={onKeyDown}
-      className={cn(
-        "absolute inset-y-0 end-0 w-1.5 cursor-col-resize touch-none outline-none select-none hover:bg-ring focus-visible:bg-ring",
-        column.getIsResizing() && "bg-ring"
-      )}
-    />
+    <DndContext
+      id={dndId}
+      sensors={sensors}
+      modifiers={[({ transform }) => ({ ...transform, y: 0 })]}
+      onDragEnd={onDragEnd}
+    >
+      <div
+        data-slot="data-table"
+        className="w-full rounded-lg border bg-card text-card-foreground"
+      >
+        <div
+          data-slot="data-table-scroll"
+          className={cn(
+            "isolate overflow-auto rounded-t-[calc(var(--radius-lg)-1px)]",
+            !children &&
+              rows.length > 0 &&
+              "rounded-b-[calc(var(--radius-lg)-1px)]",
+            className
+          )}
+        >
+          {/* Not shadcn's <Table>: its own overflow wrapper would capture the sticky header. */}
+          <table
+            className="table-fixed text-sm"
+            style={{ width: `max(100%, ${table.getTotalSize()}px)` }}
+          >
+            <colgroup>
+              {columns.map(column => (
+                <col key={column.id} style={{ width: column.getSize() }} />
+              ))}
+            </colgroup>
+            <TableHeader className="sticky top-0 z-20">
+              <SortableContext
+                items={columns
+                  .filter(column => !column.getIsPinned())
+                  .map(column => column.id)}
+                strategy={horizontalListSortingStrategy}
+              >
+                {headerGroups.map(group => (
+                  <TableRow key={group.id} className="hover:bg-transparent">
+                    {inOrder(group.headers, header =>
+                      Math.min(
+                        ...header
+                          .getLeafHeaders()
+                          .map(leaf => position(leaf.column.id))
+                      )
+                    ).map(header => (
+                      <DataTableHeaderCell
+                        key={header.id}
+                        table={table}
+                        header={header}
+                        canReorder={canReorder}
+                      />
+                    ))}
+                  </TableRow>
+                ))}
+              </SortableContext>
+            </TableHeader>
+            <TableBody>
+              {rows.map(row => (
+                <TableRow
+                  key={row.id}
+                  {...(onRowClick && {
+                    tabIndex: 0,
+                    onClick: event => onClickRow(event, row.original),
+                    onKeyDown: event => {
+                      if (
+                        event.key === "Enter" &&
+                        event.target === event.currentTarget
+                      )
+                        onRowClick(row.original);
+                    },
+                  })}
+                  className={cn(
+                    // Opaque: pinned cells inherit it to cover what scrolls below.
+                    "border-border/30 bg-card hover:bg-card has-aria-expanded:bg-muted",
+                    onRowClick &&
+                      "cursor-pointer outline-none hover:bg-[color-mix(in_oklab,var(--primary)_8%,var(--card))] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                  )}
+                >
+                  {inOrder(row.getVisibleCells(), cell =>
+                    position(cell.column.id)
+                  ).map(cell => (
+                    <TableCell
+                      key={cell.id}
+                      data-column={cell.column.id}
+                      style={pinStyle(table, cell.column)}
+                      className={cn(
+                        "truncate border-r border-border/30 px-4 py-3 last:border-r-0",
+                        cell.column.getIsPinned() && "sticky z-10 bg-inherit"
+                      )}
+                    >
+                      <table.FlexRender cell={cell} />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+              {missingRows > 0 && (
+                <tr aria-hidden>
+                  <td
+                    colSpan={columns.length}
+                    style={{ height: missingRows * ROW_HEIGHT }}
+                  />
+                </tr>
+              )}
+            </TableBody>
+          </table>
+        </div>
+        {rows.length === 0 &&
+          (empty ?? (
+            <Empty className="min-h-65">
+              <EmptyHeader>
+                <EmptyMedia variant="icon" className="size-10 [&_svg]:size-6!">
+                  <Inbox aria-hidden strokeWidth={1.5} />
+                </EmptyMedia>
+                <EmptyTitle>No data available</EmptyTitle>
+                <EmptyDescription className="text-xs">
+                  Data will appear here when available
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ))}
+        {children}
+      </div>
+    </DndContext>
   );
 };
 
 export const DataTableColumnToggle = <TData extends RowData>({
   table,
-}: WithTable<TData>) => (
+}: {
+  table: DataTableInstance<TData>;
+}) => (
   <DropdownMenu>
     {/* Styled directly: Radix and Base UI disagree on asChild vs render. */}
     <DropdownMenuTrigger
@@ -298,58 +264,3 @@ export const DataTableColumnToggle = <TData extends RowData>({
     </DropdownMenuContent>
   </DropdownMenu>
 );
-
-export const DataTablePagination = <TData extends RowData>({
-  table,
-  pageSizeOptions = PAGE_SIZE_OPTIONS,
-}: WithTable<TData> & { pageSizeOptions?: number[] }) => {
-  const { pageIndex, pageSize } = table.state.pagination;
-  const rowCount = table.getRowCount();
-  const isPastEnd = pageIndex * pageSize >= rowCount;
-  const firstRow = isPastEnd ? 0 : pageIndex * pageSize + 1;
-  const lastRow = isPastEnd
-    ? 0
-    : Math.min((pageIndex + 1) * pageSize, rowCount);
-  const sizes = [...new Set([...pageSizeOptions, pageSize])].sort(
-    (a, b) => a - b
-  );
-
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-      <p aria-live="polite" className="tabular-nums">
-        {firstRow}–{lastRow} of {rowCount}
-      </p>
-      <div className="flex items-center gap-2">
-        <NativeSelect
-          aria-label="Rows per page"
-          value={pageSize}
-          onChange={event => table.setPageSize(Number(event.target.value))}
-        >
-          {sizes.map(size => (
-            <NativeSelectOption key={size} value={size}>
-              {size} rows
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Previous page"
-          disabled={!table.getCanPreviousPage()}
-          onClick={() => table.previousPage()}
-        >
-          <ChevronLeft aria-hidden />
-        </Button>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Next page"
-          disabled={!table.getCanNextPage()}
-          onClick={() => table.nextPage()}
-        >
-          <ChevronRight aria-hidden />
-        </Button>
-      </div>
-    </div>
-  );
-};

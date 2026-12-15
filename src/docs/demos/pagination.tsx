@@ -1,4 +1,5 @@
-import { DataTable, DataTablePagination } from "@/components/ui/data-table";
+import { DataTable } from "@/components/ui/data-table";
+import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import { useDataTable, type DataTableColumnDef } from "@/hooks/use-data-table";
 
 import { orders, type Order } from "./orders";
@@ -19,10 +20,9 @@ const Pagination = () => {
   });
 
   return (
-    <div className="grid gap-3">
-      <DataTable table={table} />
+    <DataTable table={table} minRows={5}>
       <DataTablePagination table={table} pageSizeOptions={[5, 10, 25]} />
-    </div>
+    </DataTable>
   );
 };
 

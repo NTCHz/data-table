@@ -22,7 +22,7 @@ const text = `# data-table
 
 - Install with \`npx shadcn@latest add ${REPO}/data-table\`. Pin a release with \`${REPO}/data-table#v${version}\`.
 - It needs @tanstack/react-table v9. The v8 API is different: pinning uses \`start\` and \`end\`, not \`left\` and \`right\`.
-- Create the table with \`useDataTable\`, then pass it to \`DataTable\`, \`DataTableColumnToggle\` and \`DataTablePagination\`.
+- Create the table with \`useDataTable\`, then pass it to \`DataTable\` and \`DataTableColumnToggle\`. Put \`DataTablePagination\` inside \`DataTable\` as its child.
 - Keep \`data\` and \`columns\` referentially stable. Never pass \`data ?? []\` inline.
 - For server data set \`manualSorting\`, \`manualPagination\` and \`rowCount\`, and control \`sorting\` and \`pagination\`.
 

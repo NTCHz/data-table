@@ -1,4 +1,5 @@
 import { DataTable } from "@/components/ui/data-table";
+import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import { useDataTable, type DataTableColumnDef } from "@/hooks/use-data-table";
 
 import { orders, type Order } from "./orders";
@@ -21,7 +22,11 @@ const Sorting = () => {
     },
   });
 
-  return <DataTable table={table} />;
+  return (
+    <DataTable table={table}>
+      <DataTablePagination table={table} />
+    </DataTable>
+  );
 };
 
 export default Sorting;
