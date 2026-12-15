@@ -6,12 +6,14 @@ Sorting · column pinning · resizing · show/hide columns · sticky header · p
 
 ## Install
 
-Requires a project set up with `shadcn init`. Until this repo is on GitHub, install from a local build:
+Requires a project set up with `shadcn init`.
 
 ```bash
-bun run registry:build   # in this repo
-npx shadcn@latest add /path/to/data-table/public/r/data-table.json   # in yours
+npx shadcn@latest add NTCHz/data-table/data-table
+npx shadcn@latest add NTCHz/data-table/data-table#v0.1.0   # pin to a tag
 ```
+
+If you have edited `table.tsx` or another shadcn file this uses, the CLI asks before overwriting it. Answer `N` to keep yours.
 
 The CLI also installs `@tanstack/react-table@^9`, `lucide-react` and the shadcn components it uses. A project on TanStack Table v8 has to migrate first.
 
@@ -74,3 +76,7 @@ bun install
 bun run dev
 bun run test
 ```
+
+## License
+
+MIT. Uses components from [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT), see [LICENSE](LICENSE).
