@@ -7,14 +7,20 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data Table",
-      "description": "Table with sorting, pinning, resizing, drag-to-reorder, column visibility and pagination, on TanStack Table v9.",
+      "description": "Table with search, row selection, sorting, pinning, resizing, drag-to-reorder, column visibility, loading states, pagination and five styles, on TanStack Table v9.",
       "dependencies": [
         "@dnd-kit/core@^6",
         "@dnd-kit/sortable@^10",
         "@tanstack/react-table@^9",
         "lucide-react"
       ],
-      "registryDependencies": ["button", "dropdown-menu", "empty", "table"],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu",
+        "empty",
+        "input",
+        "table"
+      ],
       "files": [
         {
           "path": "src/components/ui/data-table.tsx",
@@ -29,8 +35,20 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/components/ui/data-table-select-column.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/data-table-toolbar.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/hooks/use-data-table.ts",
           "type": "registry:hook"
+        },
+        {
+          "path": "src/lib/data-table-styles.ts",
+          "type": "registry:lib"
         }
       ]
     }

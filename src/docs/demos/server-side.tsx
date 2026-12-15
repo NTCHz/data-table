@@ -11,7 +11,7 @@ const columns: DataTableColumnDef<Order>[] = [
   { accessorKey: "customer", header: "Customer" },
   { accessorKey: "city", header: "City" },
   { accessorKey: "status", header: "Status" },
-  { accessorKey: "total", header: "Total" },
+  { accessorKey: "total", header: "Total", meta: { align: "end" } },
 ];
 
 // Stands in for your API: sorts and cuts one page, then answers after a delay.
@@ -38,6 +38,7 @@ const ServerSide = () => {
     pageIndex: 0,
     pageSize: 5,
   });
+  const [isLoading, setIsLoading] = useState(true);
   const [result, setResult] = useState<{ rows: Order[]; rowCount: number }>({
     rows: [],
     rowCount: 0,
@@ -46,7 +47,9 @@ const ServerSide = () => {
   useEffect(() => {
     let isStale = false;
     fetchOrders(sorting, pagination).then(next => {
-      if (!isStale) setResult(next);
+      if (isStale) return;
+      setResult(next);
+      setIsLoading(false);
     });
     return () => {
       isStale = true;
@@ -63,17 +66,21 @@ const ServerSide = () => {
     enableMultiSort: false,
     state: { sorting, pagination },
     onSortingChange: updater => {
+      setIsLoading(true);
       setSorting(updater);
       setPagination(page => ({ ...page, pageIndex: 0 }));
     },
-    onPaginationChange: setPagination,
+    onPaginationChange: updater => {
+      setIsLoading(true);
+      setPagination(updater);
+    },
   });
 
   return (
     <DataTable
       table={table}
       minRows={pagination.pageSize}
-      empty={<p className="p-10 text-center text-sm">Loading…</p>}
+      isLoading={isLoading}
     >
       <DataTablePagination table={table} />
     </DataTable>

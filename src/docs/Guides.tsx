@@ -96,9 +96,9 @@ export const Installation: FC = () => (
     <H2>2. Add the table</H2>
     <CommandTabs args={ADD} />
     <P>
-      This writes <C>data-table.tsx</C>, <C>data-table-header.tsx</C>,{" "}
-      <C>data-table-pagination.tsx</C> and <C>use-data-table.ts</C>, and
-      installs <C>@tanstack/react-table</C> v9, <C>@dnd-kit/core</C>,{" "}
+      This writes the <C>data-table*.tsx</C> components,{" "}
+      <C>data-table-styles.ts</C> and <C>use-data-table.ts</C>, and installs{" "}
+      <C>@tanstack/react-table</C> v9, <C>@dnd-kit/core</C>,{" "}
       <C>@dnd-kit/sortable</C>, <C>lucide-react</C> and the shadcn components
       the table uses. A project on TanStack Table v8 has to migrate first.
     </P>
@@ -117,7 +117,7 @@ export const Installation: FC = () => (
 
     <H2>Pin a version</H2>
     <P>Add a release tag to install the same code every time:</P>
-    <CommandTabs args='add "NTCHz/data-table/data-table#v0.2.1"' />
+    <CommandTabs args='add "NTCHz/data-table/data-table#v0.3.0"' />
   </article>
 );
 
@@ -131,9 +131,9 @@ export const ApiReference: FC = () => (
         TanStack Table
       </a>{" "}
       options for sorting, pagination, pinning, sizing and visibility, and
-      returns the table instance. Other features, such as row selection or
-      filtering, have to be added to <C>use-data-table.ts</C> first. The options
-      you will reach for most:
+      returns the table instance. Other features, such as row grouping or
+      per-column filter menus, have to be added to <C>use-data-table.ts</C>{" "}
+      first. The options you will reach for most:
     </P>
     <PropTable
       head={["Option", "What it does"]}
@@ -173,6 +173,24 @@ export const ApiReference: FC = () => (
           <C>string</C>,
           "Classes for the scroll box. Set a max height here.",
         ],
+        ["aria-label", <C>string</C>, "Names the table for screen readers."],
+        [
+          "isLoading",
+          <C>boolean</C>,
+          "Placeholder rows with no data, a progress bar with data.",
+        ],
+        [
+          "error",
+          <C>ReactNode</C>,
+          "What failed, usually with a retry button. Loaded rows stay.",
+        ],
+        ["variant", <C>string</C>, "grid, lines, striped, minimal or cards."],
+        [
+          "appearance",
+          <C>string</C>,
+          "default, soft, solid, contrast or glass. Glass needs a colourful background behind it.",
+        ],
+        ["density", <C>string</C>, "compact, default or comfortable."],
         ["empty", <C>ReactNode</C>, "Shown when there are no rows."],
         [
           "children",
@@ -197,6 +215,37 @@ export const ApiReference: FC = () => (
       ]}
     />
 
+    <H2>Your own colours</H2>
+    <P>
+      Variants and appearances are sets of <C>--dt-*</C> variables in{" "}
+      <C>data-table-styles.ts</C>. Add an entry there to make your own.
+    </P>
+
+    <H2>DataTableToolbar and DataTableSearch</H2>
+    <P>
+      From <C>data-table-toolbar.tsx</C>. The toolbar shows its children, or{" "}
+      <C>actions</C> while rows are selected. The search box sets{" "}
+      <C>globalFilter</C>; with <C>manualFiltering</C>, control that state and
+      send it to your server.
+    </P>
+
+    <H2>selectColumn</H2>
+    <P>
+      From <C>data-table-select-column.tsx</C>. Call it once, outside the
+      component, in your <C>columns</C>. Read the result with{" "}
+      <C>table.getSelectedRowModel().rows</C>, or with{" "}
+      <C>table.getSelectedRowIds()</C> when a server pages. Call{" "}
+      <C>table.resetRowSelection(true)</C> after deleting rows. Pass{" "}
+      <C>getRowId</C> too, or the selection follows row positions instead of
+      records.
+    </P>
+
+    <H2>Numbers</H2>
+    <P>
+      Set <C>{'meta: { align: "end" }'}</C> on number columns. Digits line up
+      and the header follows.
+    </P>
+
     <H2>DataTableColumnToggle</H2>
     <P>
       A menu that shows and hides columns. It takes <C>table</C>. A column with
@@ -208,6 +257,11 @@ export const ApiReference: FC = () => (
       head={["Prop", "Type", "What it does"]}
       rows={[
         ["table", <C>DataTableInstance</C>, "The result of useDataTable."],
+        [
+          "variant",
+          <C>string</C>,
+          "numbers, simple or load-more. Load more adds the initialState page size (10 if unset) each time, so a server gets a larger pageSize.",
+        ],
         [
           "pageSizeOptions",
           <C>number[]</C>,

@@ -11,7 +11,7 @@ const columns: DataTableColumnDef<Order>[] = [
   { accessorKey: "customer", header: "Customer" },
   { accessorKey: "city", header: "City" },
   { accessorKey: "status", header: "Status" },
-  { accessorKey: "total", header: "Total" },
+  { accessorKey: "total", header: "Total", meta: { align: "end" } },
 ];
 
 const RowClick = () => {

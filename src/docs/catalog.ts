@@ -21,6 +21,26 @@ export const GUIDES: readonly Page[] = [
 /** Each id is also the file name of its demo in ./demos. */
 export const EXAMPLES: readonly Page[] = [
   {
+    id: "styles",
+    label: "Styles",
+    lead: "Mix five layouts, five colour appearances, three densities and three kinds of pagination. Every colour comes from your theme.",
+  },
+  {
+    id: "search",
+    label: "Search",
+    lead: "Filter every text and number column at once. No matches and no data each get their own message.",
+  },
+  {
+    id: "row-selection",
+    label: "Row Selection",
+    lead: "Pick rows with checkboxes, or Shift-click a range. The actions take the toolbar's place, so the table never moves. The header checkbox covers the current page, and the count includes other pages.",
+  },
+  {
+    id: "loading-and-errors",
+    label: "Loading and Errors",
+    lead: "The first load shows placeholder rows. A refresh keeps the old rows under a progress bar. An error says what failed and offers a retry.",
+  },
+  {
     id: "sorting",
     label: "Sorting",
     lead: "Click a header to sort, and Shift-click a second one to sort by both. Headers are buttons, so Enter and Space work too.",

@@ -60,15 +60,30 @@ export const pinStyle = <TData extends RowData>(
     : { insetInlineEnd: offset };
 };
 
+/** Pinned and fixed columns keep their slot when others are reordered. */
+export const isMovable = <TData extends RowData>(
+  column: DataTableColumn<TData>
+) => !column.getIsPinned() && !column.columnDef.meta?.isFixed;
+
+const ALIGN = {
+  start: undefined,
+  center: "justify-center",
+  // icons go first, so the label ends where the numbers do
+  end: "flex-row-reverse",
+} as const;
+
 export const moveColumn = <TData extends RowData>(
   table: DataTableInstance<TData>,
   fromId: string,
   toId: string
 ) => {
   const ids = table.getAllLeafColumns().map(column => column.id);
-  const isMovable = (id: string) => !table.getColumn(id)?.getIsPinned();
-  if (!isMovable(fromId) || !isMovable(toId)) return;
-  const movable = ids.filter(isMovable);
+  const canMove = (id: string) => {
+    const column = table.getColumn(id);
+    return column !== undefined && isMovable(column);
+  };
+  if (!canMove(fromId) || !canMove(toId)) return;
+  const movable = ids.filter(canMove);
   const moved = arrayMove(
     movable,
     movable.indexOf(fromId),
@@ -76,7 +91,7 @@ export const moveColumn = <TData extends RowData>(
   );
   // Pinned columns keep their slot; the others fill the rest in their new order.
   table.setColumnOrder(
-    ids.map(id => (isMovable(id) ? moved[movable.indexOf(id)] : id))
+    ids.map(id => (canMove(id) ? moved[movable.indexOf(id)] : id))
   );
 };
 
@@ -95,7 +110,8 @@ export const DataTableHeaderCell = <TData extends RowData>({
   const isLeaf = header.subHeaders.length === 0;
   const isPinned = isLeaf && column.getIsPinned() !== false;
   const canSort = isLeaf && column.getCanSort();
-  const canMove = canReorder && !isPinned;
+  const canMove = canReorder && isMovable(column);
+  const align = column.columnDef.meta?.align ?? "start";
   const sorted = column.getIsSorted();
   const SortIcon = sorted ? SORT_ICON[sorted] : ChevronsUpDown;
   const label = columnLabel(column);
@@ -109,7 +125,7 @@ export const DataTableHeaderCell = <TData extends RowData>({
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!canMove || !event.altKey || !step) return;
     event.preventDefault();
-    const columns = visibleColumns(table).filter(other => !other.getIsPinned());
+    const columns = visibleColumns(table).filter(isMovable);
     const index = columns.findIndex(({ id }) => id === column.id);
     const neighbour = columns[index + step];
     if (neighbour) moveColumn(table, column.id, neighbour.id);
@@ -137,24 +153,29 @@ export const DataTableHeaderCell = <TData extends RowData>({
       }}
       className={cn(
         // A collapsed row border scrolls away from a sticky header; the shadow stays.
-        "group/head relative border-r border-border/50 bg-[color-mix(in_oklab,var(--muted)_20%,var(--background))] text-xs font-semibold tracking-wider text-muted-foreground uppercase shadow-[inset_0_-1px_0_color-mix(in_oklab,var(--border)_50%,transparent)] last:border-r-0",
-        "after:pointer-events-none after:absolute after:inset-0",
+        "group/head relative h-(--dt-header-height) border-r-(length:--dt-line-width) border-r-(--dt-header-line) bg-(--dt-header) text-xs font-semibold tracking-wider text-(--dt-header-fg) uppercase shadow-[inset_0_-1px_0_color-mix(in_oklab,var(--border)_50%,transparent)] last:border-r-0",
+        "group-data-[variant=cards]/table:shadow-none group-data-[variant=cards]/table:first:rounded-l-lg group-data-[variant=cards]/table:last:rounded-r-lg",
+        "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit]",
         canSort &&
-          "transition-colors select-none hover:text-foreground hover:after:bg-foreground/4",
-        sorted && "text-primary after:bg-primary/5 hover:text-primary",
+          "transition-colors select-none hover:text-(--dt-header-strong) hover:after:bg-current/4",
+        sorted &&
+          "text-(--dt-header-active) after:bg-current/5 hover:text-(--dt-header-active)",
         canMove && "touch-none",
+        align === "end" && "pe-(--dt-x)",
+        column.columnDef.meta?.isFixed && "ps-(--dt-x)",
         isPinned && "sticky z-10",
         isDragging && "z-20 shadow-lg ring-1 ring-primary/40"
       )}
     >
-      <div className="flex items-center gap-1.5">
+      <div className={cn("flex items-center gap-1.5", ALIGN[align])}>
         {canSort ? (
           <button
             type="button"
             onClick={column.getToggleSortingHandler()}
             className={cn(
               // ::before stretches the click target over the whole header
-              "flex min-w-0 cursor-pointer items-center gap-1.5 tracking-[inherit] uppercase outline-none before:absolute before:inset-0 focus-visible:before:ring-2 focus-visible:before:ring-ring focus-visible:before:ring-inset",
+              "flex min-w-0 cursor-pointer items-center gap-1.5 tracking-[inherit] uppercase outline-none before:absolute before:inset-0 focus-visible:before:ring-2 focus-visible:before:ring-current focus-visible:before:ring-inset",
+              align === "end" && "flex-row-reverse",
               canMove && "active:cursor-grabbing"
             )}
           >
@@ -175,10 +196,11 @@ export const DataTableHeaderCell = <TData extends RowData>({
             onPointerDown={event => event.stopPropagation()}
             onClick={() => column.pin(isPinned ? false : "start")}
             className={cn(
-              "relative z-1 mr-4 ml-auto shrink-0 cursor-pointer rounded p-0.5 transition-colors outline-none hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring",
+              { start: "mr-4 ml-auto", center: "mr-1", end: "mr-auto" }[align],
+              "relative z-1 shrink-0 cursor-pointer rounded p-0.5 transition-colors outline-none hover:text-(--dt-header-strong) focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-current",
               isPinned
-                ? "text-primary"
-                : "text-muted-foreground/60 opacity-0 group-hover/head:opacity-100 pointer-coarse:opacity-100"
+                ? "text-(--dt-header-active)"
+                : "text-current/60 opacity-0 group-hover/head:opacity-100 pointer-coarse:opacity-100"
             )}
           >
             {isPinned ? (
@@ -251,8 +273,8 @@ const ResizeHandle = <TData extends RowData>({
       onDoubleClick={fitToContent}
       onKeyDown={onKeyDown}
       className={cn(
-        "absolute inset-y-0 end-0 z-10 w-1 cursor-col-resize touch-none outline-none select-none hover:bg-primary/50 focus-visible:bg-primary/50 pointer-coarse:w-3",
-        column.getIsResizing() && "bg-primary/70"
+        "absolute inset-y-0 end-0 z-10 w-1 cursor-col-resize touch-none outline-none select-none hover:bg-(--dt-header-active)/50 focus-visible:bg-(--dt-header-active)/50 pointer-coarse:w-3",
+        column.getIsResizing() && "bg-(--dt-header-active)/70"
       )}
     />
   );

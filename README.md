@@ -2,7 +2,7 @@
 
 Data table for shadcn projects (Tailwind v4), distributed as a **shadcn registry**: the source is copied into your repo. Built on TanStack Table v9.
 
-Sorting · column pinning · resizing · drag to reorder · show/hide columns · sticky header · pagination · empty state
+Search · row selection · sorting · column pinning · resizing · drag to reorder · show/hide columns · sticky header · pagination · loading, empty and error states
 
 Docs and live examples: https://data-table.shipfold.com
 
@@ -12,7 +12,7 @@ Requires a project set up with `shadcn init`.
 
 ```bash
 npx shadcn@latest add NTCHz/data-table/data-table
-npx shadcn@latest add NTCHz/data-table/data-table#v0.2.1   # pin to a tag
+npx shadcn@latest add NTCHz/data-table/data-table#v0.3.0   # pin to a tag
 ```
 
 If you have edited `table.tsx` or another shadcn file this uses, the CLI asks before overwriting it. Answer `N` to keep yours.
@@ -37,7 +37,7 @@ const table = useDataTable({ data, columns, getRowId: order => order.id });
 
 Keep `data` and `columns` referentially stable: define them outside the component, or use query data or `useMemo`. `data ?? []` inline makes a new array on every render.
 
-`useDataTable` takes the TanStack Table options of the features above. Others, such as row selection or filtering, need their feature added in `use-data-table.ts` first. To turn a feature off:
+`useDataTable` takes the TanStack Table options of the features above. Others, such as row grouping, need their feature added in `use-data-table.ts` first. To turn a feature off:
 
 | Feature    | Whole table                               | One column       |
 | ---------- | ----------------------------------------- | ---------------- |
@@ -46,6 +46,39 @@ Keep `data` and `columns` referentially stable: define them outside the componen
 | Resizing   | `enableColumnResizing`                    | `enableResizing` |
 | Show/hide  | `enableHiding`                            | `enableHiding`   |
 | Reordering | `<DataTable enableColumnReorder={false}>` | —                |
+
+### Search and selection
+
+```tsx
+const columns = [
+  selectColumn<Order>(),
+  { accessorKey: "total", header: "Total", meta: { align: "end" } },
+];
+
+<DataTableToolbar table={table} actions={<Button>Export</Button>}>
+  <DataTableSearch table={table} />
+</DataTableToolbar>
+<DataTable table={table} aria-label="Orders" isLoading={isLoading} error={error} />
+```
+
+Pass `getRowId` when rows can be selected. Read the selection with `table.getSelectedRowModel().rows`, or with `table.getSelectedRowIds()` when a server pages, since only the current page is loaded. Call `table.resetRowSelection(true)` after deleting rows.
+
+### Styles
+
+```tsx
+<DataTable table={table} variant="striped" appearance="soft" density="compact">
+  <DataTablePagination table={table} variant="simple" />
+</DataTable>
+```
+
+| Prop                 | Values                                                   |
+| -------------------- | -------------------------------------------------------- |
+| `variant`            | `grid` (default), `lines`, `striped`, `minimal`, `cards` |
+| `appearance`         | `default`, `soft`, `solid`, `contrast`, `glass`          |
+| `density`            | `compact`, `default`, `comfortable`                      |
+| pagination `variant` | `numbers` (default), `simple`, `load-more`               |
+
+Colours come from your theme. `glass` needs a colourful background behind it. To add your own, edit `data-table-styles.ts`.
 
 ### Server-side data
 
@@ -58,9 +91,11 @@ const table = useDataTable({
   rowCount,
   manualSorting: true,
   manualPagination: true,
-  state: { sorting, pagination },
+  manualFiltering: true, // only with DataTableSearch
+  state: { sorting, pagination, globalFilter },
   onSortingChange: setSorting,
   onPaginationChange: setPagination,
+  onGlobalFilterChange: setGlobalFilter,
 });
 ```
 

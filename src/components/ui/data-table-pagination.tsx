@@ -35,16 +35,24 @@ const pageList = (current: number, total: number): (number | null)[] => {
   ];
 };
 
+const BAR =
+  "flex items-center justify-between gap-2 border-t border-border/50 bg-[var(--dt-footer,color-mix(in_oklab,var(--muted)_20%,transparent))] px-3 py-2.5 text-muted-foreground group-data-[variant=cards]/table:border-t-0 group-data-[variant=cards]/table:px-1";
+
 type DataTablePaginationProps<TData extends RowData> = {
   table: DataTableInstance<TData>;
   pageSizeOptions?: number[];
+  /** `load-more` grows the first page instead of moving to the next. */
+  variant?: "numbers" | "simple" | "load-more";
 };
 
 export const DataTablePagination = <TData extends RowData>({
   table,
   pageSizeOptions = PAGE_SIZE_OPTIONS,
+  variant = "numbers",
 }: DataTablePaginationProps<TData>) => {
   const { pageIndex, pageSize } = table.state.pagination;
+  // Not the current size: that one has already grown if this remounts.
+  const step = table.initialState.pagination.pageSize;
   const rowCount = table.getRowCount();
   const pageCount = table.getPageCount();
   if (rowCount === 0) return null;
@@ -55,11 +63,36 @@ export const DataTablePagination = <TData extends RowData>({
     ? 0
     : Math.min((pageIndex + 1) * pageSize, rowCount);
 
+  if (variant === "load-more")
+    return (
+      <div
+        data-slot="data-table-pagination"
+        tabIndex={-1}
+        className={cn(BAR, "outline-none")}
+      >
+        <p aria-live="polite" className="text-[0.6875rem] tabular-nums">
+          {firstRow}–{lastRow} <span className="opacity-60">of</span> {rowCount}
+        </p>
+        {lastRow < rowCount && (
+          <PageButton
+            onClick={event => {
+              // The last click removes the button, which would drop focus to the body.
+              if (lastRow + step >= rowCount)
+                event.currentTarget
+                  .closest<HTMLElement>("[data-slot=data-table-pagination]")
+                  ?.focus();
+              table.setPagination({ pageIndex: 0, pageSize: lastRow + step });
+            }}
+            className="border px-3"
+          >
+            Load more
+          </PageButton>
+        )}
+      </div>
+    );
+
   return (
-    <div
-      data-slot="data-table-pagination"
-      className="flex items-center justify-between gap-2 border-t border-border/50 bg-muted/20 px-3 py-2.5 text-muted-foreground"
-    >
+    <div data-slot="data-table-pagination" className={BAR}>
       <div className="flex items-center gap-3 text-[0.6875rem]">
         <p aria-live="polite" className="whitespace-nowrap tabular-nums">
           <span className="max-sm:hidden">
@@ -86,29 +119,35 @@ export const DataTablePagination = <TData extends RowData>({
         >
           <ChevronLeft aria-hidden className="size-3.5" />
         </PageButton>
-        <div className="hidden items-center gap-0.5 px-1 sm:flex">
-          {pageList(pageIndex + 1, pageCount).map((page, index) =>
-            page === null ? (
-              <span
-                key={`gap-${index}`}
-                aria-hidden
-                className="w-7 text-center text-[0.6875rem] opacity-50 select-none"
-              >
-                ···
-              </span>
-            ) : (
-              <PageButton
-                key={page}
-                aria-label={`Page ${page}`}
-                aria-current={page === pageIndex + 1 ? "page" : undefined}
-                onClick={() => table.setPageIndex(page - 1)}
-                className="aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
-              >
-                {page}
-              </PageButton>
-            )
-          )}
-        </div>
+        {variant === "simple" ? (
+          <span className="px-2 text-xs tabular-nums max-sm:hidden">
+            Page {pageIndex + 1} of {pageCount}
+          </span>
+        ) : (
+          <div className="hidden items-center gap-0.5 px-1 sm:flex">
+            {pageList(pageIndex + 1, pageCount).map((page, index) =>
+              page === null ? (
+                <span
+                  key={`gap-${index}`}
+                  aria-hidden
+                  className="w-7 text-center text-[0.6875rem] opacity-50 select-none"
+                >
+                  ···
+                </span>
+              ) : (
+                <PageButton
+                  key={page}
+                  aria-label={`Page ${page}`}
+                  aria-current={page === pageIndex + 1 ? "page" : undefined}
+                  onClick={() => table.setPageIndex(page - 1)}
+                  className="aria-[current=page]:bg-(--dt-page,var(--primary)) aria-[current=page]:text-(--dt-page-fg,var(--primary-foreground))"
+                >
+                  {page}
+                </PageButton>
+              )
+            )}
+          </div>
+        )}
         <PageButton
           aria-label="Next page"
           disabled={!table.getCanNextPage()}

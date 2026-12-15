@@ -9,7 +9,7 @@ const columns: DataTableColumnDef<Order>[] = [
   { accessorKey: "customer", header: "Customer", size: 200, minSize: 120 },
   { accessorKey: "city", header: "City" },
   { accessorKey: "status", header: "Status", enableResizing: false },
-  { accessorKey: "total", header: "Total" },
+  { accessorKey: "total", header: "Total", meta: { align: "end" } },
 ];
 
 const ColumnResizing = () => {

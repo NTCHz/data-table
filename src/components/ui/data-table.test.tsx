@@ -1,5 +1,10 @@
 import { DataTable, DataTableColumnToggle } from "@/components/ui/data-table";
 import { DataTablePagination } from "@/components/ui/data-table-pagination";
+import { selectColumn } from "@/components/ui/data-table-select-column";
+import {
+  DataTableSearch,
+  DataTableToolbar,
+} from "@/components/ui/data-table-toolbar";
 import {
   useDataTable,
   type DataTableColumnDef,
@@ -228,4 +233,188 @@ it("page-size input wraps upwards, starts over after a commit and commits on blu
   await user.click(rows);
   await user.keyboard("3{Escape}");
   expect(firstColumn()).toHaveLength(1);
+});
+
+it("load-more adds the initial size each time, even after a remount", async () => {
+  const user = userEvent.setup();
+  const many = Array.from({ length: 5 }, (_, age) => ({ ...people[0], age }));
+  const LoadMore = () => {
+    const table = useDataTable({
+      data: many,
+      columns,
+      initialState: { pagination: { pageIndex: 1, pageSize: 1 } },
+    });
+    return (
+      <DataTable table={table}>
+        <DataTablePagination
+          key={table.state.pagination.pageSize}
+          table={table}
+          variant="load-more"
+        />
+      </DataTable>
+    );
+  };
+  render(<LoadMore />);
+  const counts = [firstColumn().length];
+  while (screen.queryByRole("button", { name: "Load more" })) {
+    await user.click(screen.getByRole("button", { name: "Load more" }));
+    counts.push(firstColumn().length);
+  }
+  expect(counts).toEqual([1, 3, 4, 5]);
+});
+
+it("load-more keeps focus when its button goes away", async () => {
+  const user = userEvent.setup();
+  const LoadMore = () => {
+    const table = useDataTable({
+      data: people,
+      columns,
+      initialState: { pagination: { pageIndex: 0, pageSize: 2 } },
+    });
+    return <DataTablePagination table={table} variant="load-more" />;
+  };
+  render(<LoadMore />);
+  await user.click(screen.getByRole("button", { name: "Load more" }));
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(document.activeElement).toHaveAttribute(
+    "data-slot",
+    "data-table-pagination"
+  );
+});
+
+const selectable: DataTableColumnDef<Person>[] = [
+  selectColumn<Person>(),
+  ...columns,
+];
+
+const WithToolbar = (options: Partial<DataTableOptions<Person>>) => {
+  const table = useDataTable({
+    data: people,
+    columns: selectable,
+    getRowId: person => person.name,
+    initialState: { pagination: { pageIndex: 0, pageSize: 2 } },
+    ...options,
+  });
+  return (
+    <>
+      <DataTableToolbar
+        table={table}
+        actions={<output>{table.getSelectedRowIds().join()}</output>}
+      >
+        <DataTableSearch table={table} />
+      </DataTableToolbar>
+      <DataTable table={table} onRowClick={onOpen}>
+        <DataTablePagination table={table} />
+      </DataTable>
+    </>
+  );
+};
+
+it("selects the page, keeps it across pages and clears without losing focus", async () => {
+  const user = userEvent.setup();
+  render(<WithToolbar />);
+  onOpen.mockClear();
+  const all = () =>
+    screen.getByRole("checkbox", { name: /Select all/ }) as HTMLInputElement;
+  await user.click(screen.getByRole("checkbox", { name: "Select row Bee" }));
+  expect(all().indeterminate).toBe(true);
+  await user.click(all());
+  expect(all()).toBeChecked();
+  expect(onOpen).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Next page" }));
+  expect(all()).not.toBeChecked();
+  expect(screen.getByText("2 selected")).toBeVisible();
+  expect(screen.getByText("Bee,Ann")).toBeVisible();
+  expect(screen.queryByRole("searchbox")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Clear selection" }));
+  expect(screen.getByRole("searchbox")).toBeVisible();
+  expect(document.activeElement).not.toBe(document.body);
+});
+
+it("selects a range with Shift", async () => {
+  const user = userEvent.setup();
+  render(<WithToolbar initialState={{}} />);
+  await user.click(screen.getByRole("checkbox", { name: "Select row Bee" }));
+  await user.keyboard("{Shift>}");
+  await user.click(screen.getByRole("checkbox", { name: "Select row Cat" }));
+  await user.keyboard("{/Shift}");
+  expect(screen.getByText("3 selected")).toBeVisible();
+});
+
+it("searches, and tells no matches from no data", async () => {
+  const user = userEvent.setup();
+  render(<WithToolbar />);
+  await user.type(screen.getByRole("searchbox"), "trang");
+  expect(screen.getByText("Cat")).toBeVisible();
+  expect(screen.queryByText("Bee")).toBeNull();
+  await user.type(screen.getByRole("searchbox"), "zzz");
+  expect(screen.getAllByText("No matches")).toHaveLength(2);
+  expect(screen.queryByText("No data available")).toBeNull();
+  expect(
+    screen.getAllByRole("status").map(status => status.textContent)
+  ).toContain("No matches");
+  await user.click(screen.getByRole("button", { name: "Clear search" }));
+  expect(document.activeElement).toHaveAttribute("data-slot", "data-table");
+  expect(screen.getByText("Bee")).toBeVisible();
+});
+
+it("shows placeholders first, then keeps rows while refreshing or failing", () => {
+  const States = ({
+    data,
+    ...props
+  }: {
+    data: Person[];
+    isLoading?: boolean;
+    error?: string;
+  }) => {
+    const table = useDataTable({ data, columns });
+    return <DataTable table={table} {...props} />;
+  };
+  const none: Person[] = [];
+  const { rerender } = render(<States data={none} isLoading />);
+  expect(screen.getByText("Loading")).toHaveAttribute("role", "status");
+  expect(screen.queryByText("No data available")).toBeNull();
+  rerender(<States data={people} isLoading />);
+  expect(screen.getByText("Bee")).toBeVisible();
+  rerender(<States data={people} error="Offline" />);
+  expect(screen.getByRole("alert")).toHaveTextContent("Offline");
+  expect(screen.getByText("Bee")).toBeVisible();
+  rerender(<States data={none} error="Offline" />);
+  expect(screen.queryByText("No data available")).toBeNull();
+});
+
+it("returns to page one on a server-side search and never claims no matches while there are some", async () => {
+  const user = userEvent.setup();
+  const onPaginationChange = vi.fn();
+  const none: Person[] = [];
+  render(
+    <WithToolbar
+      data={none}
+      rowCount={11}
+      manualPagination
+      manualFiltering
+      state={{
+        globalFilter: "a",
+        pagination: { pageIndex: 4, pageSize: 10 },
+      }}
+      onPaginationChange={onPaginationChange}
+      onGlobalFilterChange={() => {}}
+    />
+  );
+  expect(screen.queryByText("No matches")).toBeNull();
+  expect(screen.getByText("Nothing on this page")).toBeVisible();
+  await user.type(screen.getByRole("searchbox"), "b");
+  const [update] = onPaginationChange.mock.calls[0];
+  expect(update({ pageIndex: 4, pageSize: 10 }).pageIndex).toBe(0);
+});
+
+it("drops the page checkbox for single selection and forgets deleted rows", async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<WithToolbar enableMultiRowSelection={false} />);
+  expect(screen.queryByRole("checkbox", { name: /Select all/ })).toBeNull();
+  await user.click(screen.getByRole("checkbox", { name: "Select row Bee" }));
+  expect(screen.getByText("1 selected")).toBeVisible();
+  const remaining = people.slice(1);
+  rerender(<WithToolbar enableMultiRowSelection={false} data={remaining} />);
+  expect(screen.queryByText("1 selected")).toBeNull();
 });
