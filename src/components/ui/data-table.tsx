@@ -116,7 +116,8 @@ export const DataTable = <TData extends RowData>({
     >
       <div
         data-slot="data-table"
-        className="w-full rounded-lg border bg-card text-card-foreground"
+        // min-w-0: as a grid or flex item it would otherwise grow to the table's full width
+        className="w-full min-w-0 rounded-lg border bg-card text-card-foreground"
       >
         <div
           data-slot="data-table-scroll"

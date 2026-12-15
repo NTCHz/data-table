@@ -117,7 +117,7 @@ export const Installation: FC = () => (
 
     <H2>Pin a version</H2>
     <P>Add a release tag to install the same code every time:</P>
-    <CommandTabs args='add "NTCHz/data-table/data-table#v0.2.0"' />
+    <CommandTabs args='add "NTCHz/data-table/data-table#v0.2.1"' />
   </article>
 );
 
