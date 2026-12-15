@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "data-table",
+  "homepage": "https://github.com/NTCHz/data-table",
+  "items": [
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data Table",
+      "description": "Table with sorting, pinning, resizing, column visibility and pagination, on TanStack Table v9.",
+      "dependencies": ["@tanstack/react-table@^9", "lucide-react"],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu",
+        "empty",
+        "native-select",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/data-table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/hooks/use-data-table.ts",
+          "type": "registry:hook"
+        }
+      ]
+    }
+  ]
+}

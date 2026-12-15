@@ -1,0 +1,76 @@
+# data-table
+
+Data table for shadcn projects (Tailwind v4), distributed as a **shadcn registry**: the source is copied into your repo. Built on TanStack Table v9.
+
+Sorting · column pinning · resizing · show/hide columns · sticky header · pagination · empty state
+
+## Install
+
+Requires a project set up with `shadcn init`. Until this repo is on GitHub, install from a local build:
+
+```bash
+bun run registry:build   # in this repo
+npx shadcn@latest add /path/to/data-table/public/r/data-table.json   # in yours
+```
+
+The CLI also installs `@tanstack/react-table@^9`, `lucide-react` and the shadcn components it uses. A project on TanStack Table v8 has to migrate first.
+
+## Use
+
+```tsx
+const columns: DataTableColumnDef<Order>[] = [
+  { accessorKey: "id", header: "Order", size: 130 },
+  { accessorKey: "total", header: "Total", cell: ({ row }) => `฿${row.original.total}` },
+];
+
+const table = useDataTable({ data, columns, getRowId: order => order.id });
+
+<DataTableColumnToggle table={table} />
+<DataTable table={table} className="max-h-96" />
+<DataTablePagination table={table} />
+```
+
+Keep `data` and `columns` referentially stable: define them outside the component, or use query data or `useMemo`. `data ?? []` inline makes a new array on every render.
+
+`useDataTable` takes the TanStack Table options of the features above. Others, such as row selection or filtering, need their feature added in `use-data-table.ts` first. To turn a feature off:
+
+| Feature   | Whole table            | One column       |
+| --------- | ---------------------- | ---------------- |
+| Sorting   | `enableSorting`        | `enableSorting`  |
+| Pinning   | `enableColumnPinning`  | `enablePinning`  |
+| Resizing  | `enableColumnResizing` | `enableResizing` |
+| Show/hide | `enableHiding`         | `enableHiding`   |
+
+### Server-side data
+
+The table does not sort or page for you in manual mode. Fetch from the state you control and pass `rowCount`:
+
+```tsx
+const table = useDataTable({
+  data,
+  columns,
+  rowCount,
+  manualSorting: true,
+  manualPagination: true,
+  state: { sorting, pagination },
+  onSortingChange: setSorting,
+  onPaginationChange: setPagination,
+});
+```
+
+If `rowCount` can shrink, move `pageIndex` back yourself when it falls past the last page.
+
+## Behaviour to know
+
+- Pinning moves a column to the edge; it does not freeze it in place.
+- With nested (grouped) columns, only the bottom header row sticks when a column is pinned.
+- The header sticks inside the table box, so give `DataTable` a max height.
+- Column widths come from `size` (default 150px). Extra space is shared out in proportion.
+
+## Develop
+
+```bash
+bun install
+bun run dev
+bun run test
+```

@@ -1,0 +1,4 @@
+[install]
+linker = "isolated"
+# skip versions published less than a day ago
+minimumReleaseAge = 86400
