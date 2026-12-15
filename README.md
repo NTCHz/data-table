@@ -69,6 +69,12 @@ If `rowCount` can shrink, move `pageIndex` back yourself when it falls past the 
 - The header sticks inside the table box, so give `DataTable` a max height.
 - Column widths come from `size` (default 150px). Extra space is shared out in proportion.
 
+## Docs site
+
+`bun run dev` serves the docs. Each page in `src/docs/catalog.ts` under `EXAMPLES` shows the demo of the same name in `src/docs/demos/`, live and as code. To add one, add both.
+
+The `Dockerfile` builds the site and serves it with nginx on port 80.
+
 ## Develop
 
 ```bash

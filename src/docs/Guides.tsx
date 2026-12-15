@@ -1,0 +1,200 @@
+import type { FC } from "react";
+
+import { EXAMPLES, GUIDES, hrefOf } from "./catalog";
+import { Code, CommandTabs } from "./Code";
+import Sorting from "./demos/sorting";
+import { C, H2, LINK, P, PageTitle, PropTable, UL } from "./Prose";
+import { Link } from "./router";
+
+const REPO = "https://github.com/NTCHz/data-table";
+const ADD = "add NTCHz/data-table/data-table";
+
+const Title: FC<{ id: string }> = ({ id }) => {
+  const page = GUIDES.find(guide => guide.id === id);
+  return page ? <PageTitle title={page.label} lead={page.lead} /> : null;
+};
+
+const USAGE = `const columns: DataTableColumnDef<Order>[] = [
+  { accessorKey: "id", header: "Order", size: 130 },
+  { accessorKey: "customer", header: "Customer", size: 200 },
+];
+
+export const Orders = ({ data }: { data: Order[] }) => {
+  const table = useDataTable({ data, columns, getRowId: order => order.id });
+
+  return (
+    <div className="grid gap-4">
+      <DataTableColumnToggle table={table} />
+      <DataTable table={table} className="max-h-96" />
+      <DataTablePagination table={table} />
+    </div>
+  );
+};`;
+
+const IMPORTS = `import {
+  DataTable,
+  DataTableColumnToggle,
+  DataTablePagination,
+} from "@/components/ui/data-table";
+import { useDataTable, type DataTableColumnDef } from "@/hooks/use-data-table";`;
+
+export const Introduction: FC = () => (
+  <article>
+    <Title id="introduction" />
+    <CommandTabs args={ADD} />
+    <Sorting />
+
+    <H2>Examples</H2>
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {EXAMPLES.map(({ id, label, lead }) => (
+        <li key={id}>
+          <Link
+            href={hrefOf(id)}
+            className="block h-full rounded-lg border p-4 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <span className="font-medium">{label}</span>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              {lead}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+
+    <H2>Behaviour to know</H2>
+    <UL>
+      <li>
+        Pinning moves a column to the edge. It does not freeze it in place.
+      </li>
+      <li>
+        With nested (grouped) columns, only the bottom header row sticks when a
+        column is pinned.
+      </li>
+      <li>
+        Column widths come from <C>size</C> (150px by default). Extra space is
+        shared out in proportion.
+      </li>
+    </UL>
+    <P className="text-sm text-muted-foreground">
+      Source and issues on{" "}
+      <a href={REPO} className={LINK}>
+        GitHub
+      </a>
+      .
+    </P>
+  </article>
+);
+
+export const Installation: FC = () => (
+  <article>
+    <Title id="installation" />
+    <H2>1. Set up shadcn</H2>
+    <P>
+      You need a React project with Tailwind CSS v4 and a <C>components.json</C>
+      . Base UI and Radix projects both work. If you don&apos;t have one yet:
+    </P>
+    <CommandTabs args="init" />
+
+    <H2>2. Add the table</H2>
+    <CommandTabs args={ADD} />
+    <P>
+      This writes <C>data-table.tsx</C> and <C>use-data-table.ts</C>, and
+      installs <C>@tanstack/react-table</C> v9, <C>lucide-react</C> and the
+      shadcn components the table uses. A project on TanStack Table v8 has to
+      migrate first.
+    </P>
+    <P>
+      If you have edited <C>table.tsx</C> or another shadcn file it uses, the
+      CLI asks before overwriting. Answer <C>N</C> to keep yours.
+    </P>
+
+    <H2>3. Use it</H2>
+    <Code code={`${IMPORTS}\n\n${USAGE}`} />
+    <P>
+      Define <C>data</C> and <C>columns</C> outside the component, or take them
+      from a query or <C>useMemo</C>. An inline <C>{"data ?? []"}</C> makes a
+      new array on every render.
+    </P>
+
+    <H2>Pin a version</H2>
+    <P>Add a release tag to install the same code every time:</P>
+    <CommandTabs args='add "NTCHz/data-table/data-table#v0.1.0"' />
+  </article>
+);
+
+export const ApiReference: FC = () => (
+  <article>
+    <Title id="api" />
+    <H2>useDataTable</H2>
+    <P>
+      Takes the{" "}
+      <a href="https://tanstack.com/table" className={LINK}>
+        TanStack Table
+      </a>{" "}
+      options for sorting, pagination, pinning, sizing and visibility, and
+      returns the table instance. Other features, such as row selection or
+      filtering, have to be added to <C>use-data-table.ts</C> first. The options
+      you will reach for most:
+    </P>
+    <PropTable
+      head={["Option", "What it does"]}
+      rows={[
+        ["data", "The rows. Keep the reference stable between renders."],
+        ["columns", "Column definitions, typed as DataTableColumnDef<Row>."],
+        ["getRowId", "Returns a stable id for a row. Defaults to its index."],
+        ["initialState", "Starting sort, page, pins, widths and visibility."],
+        ["state", "Slices of state you control, with their on…Change handler."],
+        ["manualSorting", "You sort the data, usually on the server."],
+        ["manualPagination", "You pass one page of data. Needs rowCount."],
+        ["rowCount", "Total number of rows on the server."],
+      ]}
+    />
+
+    <H2>Turn features off</H2>
+    <P>
+      Every feature is on by default. Set these to <C>false</C>:
+    </P>
+    <PropTable
+      head={["On the table", "On a column"]}
+      rows={[
+        ["enableSorting", <C>enableSorting</C>],
+        ["enableColumnPinning", <C>enablePinning</C>],
+        ["enableColumnResizing", <C>enableResizing</C>],
+        ["enableHiding", <C>enableHiding</C>],
+      ]}
+    />
+
+    <H2>DataTable</H2>
+    <PropTable
+      head={["Prop", "Type", "What it does"]}
+      rows={[
+        ["table", <C>DataTableInstance</C>, "The result of useDataTable."],
+        [
+          "className",
+          <C>string</C>,
+          "Classes for the scroll box. Set a max height here.",
+        ],
+        ["empty", <C>ReactNode</C>, "Shown when there are no rows."],
+      ]}
+    />
+
+    <H2>DataTableColumnToggle</H2>
+    <P>
+      A menu that shows and hides columns. It takes <C>table</C>. A column with
+      a text <C>header</C> is listed by that text, any other by its id.
+    </P>
+
+    <H2>DataTablePagination</H2>
+    <PropTable
+      head={["Prop", "Type", "What it does"]}
+      rows={[
+        ["table", <C>DataTableInstance</C>, "The result of useDataTable."],
+        [
+          "pageSizeOptions",
+          <C>number[]</C>,
+          "Choices in the page-size select. Defaults to 10, 25, 50 and 100.",
+        ],
+      ]}
+    />
+  </article>
+);

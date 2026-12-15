@@ -1,0 +1,27 @@
+import { DataTable } from "@/components/ui/data-table";
+import { useDataTable, type DataTableColumnDef } from "@/hooks/use-data-table";
+
+import { orders, type Order } from "./orders";
+
+const columns: DataTableColumnDef<Order>[] = [
+  { accessorKey: "id", header: "Order" },
+  { accessorKey: "customer", header: "Customer" },
+  { accessorKey: "city", header: "City" },
+  { accessorKey: "status", header: "Status" },
+  { accessorKey: "total", header: "Total" },
+];
+
+const Sorting = () => {
+  const table = useDataTable({
+    data: orders,
+    columns,
+    initialState: {
+      pagination: { pageIndex: 0, pageSize: 5 },
+      sorting: [{ id: "total", desc: true }],
+    },
+  });
+
+  return <DataTable table={table} />;
+};
+
+export default Sorting;

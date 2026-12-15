@@ -30,3 +30,6 @@ public/r
 !.env.example
 coverage
 
+
+# generated at build by scripts/gen-llms.ts
+public/llms.txt
