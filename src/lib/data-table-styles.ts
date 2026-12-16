@@ -18,7 +18,8 @@ const BASE: Tokens = {
   "--dt-surface": "var(--card)",
   "--dt-stripe": "var(--dt-surface)",
   "--dt-line-width": "1px",
-  "--dt-header": mix("var(--muted)", 20, "var(--background)"),
+  // --table-header: set it in your theme when this mix does not suit your cards.
+  "--dt-header": `var(--table-header, ${mix("var(--muted)", 20, "var(--background)")})`,
   "--dt-header-fg": "var(--muted-foreground)",
   "--dt-header-strong": "var(--foreground)",
   "--dt-header-active": PRIMARY,

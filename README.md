@@ -12,7 +12,7 @@ Requires a project set up with `shadcn init`.
 
 ```bash
 npx shadcn@latest add NTCHz/data-table/data-table
-npx shadcn@latest add NTCHz/data-table/data-table#v0.6.0   # pin to a tag
+npx shadcn@latest add NTCHz/data-table/data-table#v0.6.1   # pin to a tag
 ```
 
 If you have edited `table.tsx` or another shadcn file this uses, the CLI asks before overwriting it. Answer `N` to keep yours.
@@ -140,7 +140,9 @@ To colour single rows, return a `--dt-tint` from `rowClassName`. Cells cover the
 />
 ```
 
-Colours come from your theme. `glass` needs a colourful background behind it. To add your own, edit `data-table-styles.ts`.
+Colours come from your theme. `glass` needs a colourful background behind it. To add your own, edit `data-table-styles.ts`. To change only the header, set `--table-header` to an opaque colour in your theme.
+
+Inside a card, pass `framed={false}` to drop the table's own border and corners.
 
 ### Server-side data
 
@@ -169,6 +171,7 @@ If `rowCount` can shrink, move `pageIndex` back yourself when it falls past the 
 - Hover or focus a header for its menu: move, resize and pin without dragging. On touch screens the button always shows.
 - A pinned column freezes where it is, and cannot be dragged until it is unpinned.
 - With nested (grouped) columns, only the bottom header row sticks when a column is pinned.
+- Without `<DataTablePagination>` only the first 10 rows show, and the console warns. Set `manualPagination: true` to show them all.
 - The header sticks inside the table box, so give `DataTable` a max height.
 - Column widths come from `size` (default 150px). Extra space is shared out in proportion.
 

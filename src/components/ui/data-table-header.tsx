@@ -98,7 +98,7 @@ export const DataTableHeaderCell = <TData extends RowData>({
         "group-data-[variant=cards]/table:shadow-none group-data-[variant=cards]/table:first:rounded-l-lg group-data-[variant=cards]/table:last:rounded-r-lg",
         "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit]",
         canSort &&
-          "transition-colors select-none hover:text-(--dt-header-strong) hover:after:bg-current/4",
+          "select-none hover:text-(--dt-header-strong) hover:after:bg-current/4",
         sorted &&
           "text-(--dt-header-active) after:bg-current/5 hover:text-(--dt-header-active)",
         canMove && "touch-none",

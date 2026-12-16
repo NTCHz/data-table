@@ -144,7 +144,7 @@ npm install @tanstack/react-table-v9@npm:@tanstack/react-table@^9`}
 
     <H2>Pin a version</H2>
     <P>Add a release tag to install the same code every time:</P>
-    <CommandTabs args='add "NTCHz/data-table/data-table#v0.6.0"' />
+    <CommandTabs args='add "NTCHz/data-table/data-table#v0.6.1"' />
   </article>
 );
 
@@ -179,7 +179,10 @@ export const ApiReference: FC = () => (
           "Replaces built-in texts. Type the object as DataTableLabels to be sure none is missing.",
         ],
         ["manualSorting", "You sort the data, usually on the server."],
-        ["manualPagination", "You pass one page of data. Needs rowCount."],
+        [
+          "manualPagination",
+          "You pass one page of data, with rowCount. Also shows every row in a table without a pager.",
+        ],
         ["rowCount", "Total number of rows on the server."],
       ]}
     />
@@ -226,6 +229,11 @@ export const ApiReference: FC = () => (
           "default, soft, solid, contrast or glass. Glass needs a colourful background behind it.",
         ],
         ["density", <C>string</C>, "compact, default or comfortable."],
+        [
+          "framed",
+          <C>boolean</C>,
+          "Set to false inside a card, which has its own border and corners.",
+        ],
         ["empty", <C>ReactNode</C>, "Shown when there are no rows."],
         [
           "children",
@@ -275,7 +283,9 @@ export const ApiReference: FC = () => (
     <H2>Your own colours</H2>
     <P>
       Variants and appearances are sets of <C>--dt-*</C> variables in{" "}
-      <C>data-table-styles.ts</C>. Add an entry there to make your own.
+      <C>data-table-styles.ts</C>. Add an entry there to make your own. To
+      change only the header, set <C>--table-header</C> to an opaque colour in
+      your theme.
     </P>
 
     <H2>DataTableToolbar and DataTableSearch</H2>

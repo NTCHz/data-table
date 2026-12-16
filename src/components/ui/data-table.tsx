@@ -59,7 +59,7 @@ import {
 } from "@dnd-kit/sortable";
 import type { RowData } from "@tanstack/react-table";
 import { Inbox, Settings2 } from "lucide-react";
-import { useId, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, type MouseEvent, type ReactNode } from "react";
 
 // px the pointer travels before a click on a header becomes a drag
 const DRAG_DISTANCE = 6;
@@ -120,6 +120,34 @@ const showFullText = ({ currentTarget: cell }: MouseEvent<HTMLElement>) => {
 const focusTable = ({ currentTarget }: MouseEvent<HTMLElement>) =>
   currentTarget.closest<HTMLElement>("[data-slot=data-table]")?.focus();
 
+// Without any page settings TanStack quietly shows the first ten rows.
+const useHiddenRowsWarning = <TData extends RowData>(
+  table: DataTableInstance<TData>,
+  hasFooter: boolean
+) => {
+  const { atoms, initialState, manualPagination, onPaginationChange, state } =
+    table.options;
+  const isHiding =
+    !hasFooter &&
+    !manualPagination &&
+    !initialState?.pagination &&
+    !state?.pagination &&
+    !atoms?.pagination &&
+    !onPaginationChange &&
+    table.getPrePaginatedRowModel().rows.length >
+      table.state.pagination.pageSize;
+  useEffect(() => {
+    // The pager may also sit outside the table.
+    if (
+      isHiding &&
+      !document.querySelector("[data-slot=data-table-pagination]")
+    )
+      console.warn(
+        "data-table: only the first page of rows shows. Add <DataTablePagination> inside <DataTable>, or set manualPagination: true to show every row."
+      );
+  }, [isHiding]);
+};
+
 type DataTableProps<TData extends RowData> = {
   table: DataTableInstance<TData>;
   /** Names the table for screen readers. */
@@ -133,6 +161,8 @@ type DataTableProps<TData extends RowData> = {
   /** Colours, all taken from your theme. */
   appearance?: DataTableAppearance;
   density?: DataTableDensity;
+  /** Set to false inside a card, which has its own border and corners. */
+  framed?: boolean;
   /** Set a max height here (e.g. `max-h-96`) to scroll rows under the header. */
   className?: string;
   /** Shown when there is no data. A search without matches has its own message. */
@@ -155,6 +185,7 @@ export const DataTable = <TData extends RowData>({
   variant = "grid",
   appearance = "default",
   density = "default",
+  framed = true,
   className,
   empty,
   children,
@@ -171,11 +202,13 @@ export const DataTable = <TData extends RowData>({
     })
   );
   const labels = tableLabels(table);
+  useHiddenRowsWarning(table, Boolean(children));
   const { rows } = table.getRowModel();
   const columns = visibleColumns(table);
   const order = new Map(columns.map((column, index) => [column.id, index]));
   const position = (id: string) => order.get(id) ?? Infinity;
   const isCards = variant === "cards";
+  const isFramed = framed && IS_FRAMED[variant];
   const headerGroups = table.getHeaderGroups();
   const canReorder = enableColumnReorder && headerGroups.length === 1;
   const missingRows = rows.length > 0 ? Math.max(minRows - rows.length, 0) : 0;
@@ -222,9 +255,10 @@ export const DataTable = <TData extends RowData>({
         // min-w-0: as a grid or flex item it would otherwise grow to the table's full width
         className={cn(
           "group/table relative w-full min-w-0 text-card-foreground outline-none",
-          IS_FRAMED[variant] && "rounded-lg border",
+          isFramed && "rounded-lg border",
           IS_FRAMED[variant] && appearance !== "glass" && "bg-card",
-          appearance === "glass" && "rounded-lg backdrop-blur-xl"
+          appearance === "glass" && "backdrop-blur-xl",
+          appearance === "glass" && framed && "rounded-lg"
         )}
       >
         <div
@@ -232,8 +266,8 @@ export const DataTable = <TData extends RowData>({
           aria-busy={isLoading}
           className={cn(
             "isolate overflow-auto",
-            IS_FRAMED[variant] && "rounded-t-[calc(var(--radius-lg)-1px)]",
-            IS_FRAMED[variant] &&
+            isFramed && "rounded-t-[calc(var(--radius-lg)-1px)]",
+            isFramed &&
               !children &&
               rows.length > 0 &&
               "rounded-b-[calc(var(--radius-lg)-1px)]",
@@ -312,7 +346,8 @@ export const DataTable = <TData extends RowData>({
                       style={pinStyle(table, cell.column)}
                       onMouseEnter={showFullText}
                       className={cn(
-                        "truncate border-r-(length:--dt-line-width) border-r-(--dt-column-line) bg-(--dt-fill) bg-[image:linear-gradient(var(--dt-tint,transparent),var(--dt-tint,transparent))] px-(--dt-x) py-(--dt-y) transition-colors last:border-r-0",
+                        // No colour transition: switching theme would leave dark rows on a light page.
+                        "truncate border-r-(length:--dt-line-width) border-r-(--dt-column-line) bg-(--dt-fill) bg-[image:linear-gradient(var(--dt-tint,transparent),var(--dt-tint,transparent))] px-(--dt-x) py-(--dt-y) last:border-r-0",
                         // On the cells: their background would cover a ring on the row.
                         "group-focus-visible/row:shadow-[inset_0_2px_var(--ring),inset_0_-2px_var(--ring)] group-focus-visible/row:first:shadow-[inset_0_2px_var(--ring),inset_0_-2px_var(--ring),inset_2px_0_var(--ring)] group-focus-visible/row:last:shadow-[inset_0_2px_var(--ring),inset_0_-2px_var(--ring),inset_-2px_0_var(--ring)]",
                         ALIGN[cell.column.columnDef.meta?.align ?? "start"],

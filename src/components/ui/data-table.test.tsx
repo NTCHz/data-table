@@ -869,3 +869,51 @@ describe("DataTableFilter", () => {
     expect(firstColumn()).toHaveLength(5);
   });
 });
+
+it("warns when rows are hidden with no way to reach them", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const many = Array.from({ length: 11 }, (_, index) => ({
+    ...people[0],
+    name: `Person ${index}`,
+  }));
+  const Plain = (options: Partial<DataTableOptions<Person>>) => (
+    <DataTable table={useDataTable({ data: many, columns, ...options })} />
+  );
+  const { unmount } = render(<Plain />);
+  expect(firstColumn()).toHaveLength(10);
+  expect(warn).toHaveBeenCalledOnce();
+  unmount();
+  const all = render(<Plain manualPagination />);
+  expect(firstColumn()).toHaveLength(11);
+  all.unmount();
+  render(<Plain data={many.slice(0, 10)} rowCount={100} />).unmount();
+  const PagerOutside = () => {
+    const table = useDataTable({ data: many, columns });
+    return (
+      <>
+        <DataTable table={table} />
+        <DataTablePagination table={table} />
+      </>
+    );
+  };
+  render(<PagerOutside />);
+  expect(warn).toHaveBeenCalledOnce();
+  warn.mockRestore();
+});
+
+it("draws no border or corners when it is not framed", () => {
+  const Plain = ({ framed }: { framed?: boolean }) => (
+    <DataTable
+      table={useDataTable({ data: people, columns })}
+      framed={framed}
+    />
+  );
+  const { container, rerender } = render(<Plain />);
+  const classes = () =>
+    [...container.querySelectorAll("[data-slot^=data-table]")].flatMap(
+      element => [...element.classList]
+    );
+  expect(classes()).toEqual(expect.arrayContaining(["border", "rounded-lg"]));
+  rerender(<Plain framed={false} />);
+  expect(classes().filter(name => /^(border|rounded)/.test(name))).toEqual([]);
+});

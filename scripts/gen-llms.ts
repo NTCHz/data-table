@@ -23,7 +23,8 @@ const text = `# data-table
 - Install with \`npx shadcn@latest add ${REPO}/data-table\`. Pin a release with \`${REPO}/data-table#v${version}\`.
 - If the project has its own \`data-table.tsx\`, add \`--path src/components/data-table\`, or the CLI overwrites it.
 - It needs @tanstack/react-table v9. Installing upgrades v8 and breaks existing v8 tables; to keep them, install v9 under an npm alias (see the README). The v8 API is different: pinning uses \`start\` and \`end\`, not \`left\` and \`right\`.
-- Create the table with \`useDataTable\`, then pass it to \`DataTable\` and \`DataTableColumnToggle\`. Put \`DataTablePagination\` inside \`DataTable\` as its child.
+- Create the table with \`useDataTable\`, then pass it to \`DataTable\` and \`DataTableColumnToggle\`. Put \`DataTablePagination\` inside \`DataTable\` as its child. For a table without one, set \`manualPagination: true\`, or only ten rows show.
+- Inside a Card, pass \`framed={false}\` to \`DataTable\`.
 - Keep \`data\` and \`columns\` referentially stable. Never pass \`data ?? []\` inline.
 - For server data set \`manualSorting\`, \`manualPagination\` and \`rowCount\`, and control \`sorting\` and \`pagination\`. With \`DataTableSearch\`, also set \`manualFiltering\` and control \`globalFilter\`, or the search only covers the loaded page.
 - Filter by a column's values with \`<DataTableFilter table={table} column="status" />\` in the toolbar; no \`filterFn\` is needed. With \`manualFiltering\`, pass \`options\` and control \`columnFilters\`.
