@@ -2,7 +2,7 @@
 
 Data table for shadcn projects (Tailwind v4), distributed as a **shadcn registry**: the source is copied into your repo. Built on TanStack Table v9.
 
-Search · row selection · sorting · column pinning · resizing · drag to reorder · show/hide columns · saved column layout · translation · sticky header · pagination · loading, empty and error states
+Search · filters · row selection · sorting · column pinning · resizing · drag to reorder · show/hide columns · saved column layout · translation · sticky header · pagination · loading, empty and error states
 
 Docs and live examples: https://data-table.shipfold.com
 
@@ -12,7 +12,7 @@ Requires a project set up with `shadcn init`.
 
 ```bash
 npx shadcn@latest add NTCHz/data-table/data-table
-npx shadcn@latest add NTCHz/data-table/data-table#v0.5.0   # pin to a tag
+npx shadcn@latest add NTCHz/data-table/data-table#v0.6.0   # pin to a tag
 ```
 
 If you have edited `table.tsx` or another shadcn file this uses, the CLI asks before overwriting it. Answer `N` to keep yours.
@@ -78,6 +78,20 @@ const columns = [
 
 Pass `getRowId` when rows can be selected. Read the selection with `table.getSelectedRowModel().rows`, or with `table.getSelectedRowIds()` when a server pages, since only the current page is loaded. Call `table.resetRowSelection(true)` after deleting rows.
 
+### Filters
+
+```tsx
+<DataTableToolbar table={table}>
+  <DataTableFilter table={table} column="status" />
+</DataTableToolbar>
+```
+
+Lists every value in the column with its count, and keeps the rows that match any ticked value. To choose the order or the texts, pass `options={[{ value: "paid", label: "Paid" }]}`.
+
+When a server filters, set `manualFiltering`, always pass `options`, and control `columnFilters`. It looks like `[{ id: "status", value: ["paid", "pending"] }]`.
+
+A list means "any of these" by default. If you set a `[from, to]` range in code, give the column `filterFn: "inNumberRange"` or `"inDateRange"`.
+
 ### Saved column layout
 
 ```tsx
@@ -139,11 +153,12 @@ const table = useDataTable({
   rowCount,
   manualSorting: true,
   manualPagination: true,
-  manualFiltering: true, // only with DataTableSearch
-  state: { sorting, pagination, globalFilter },
+  manualFiltering: true, // with DataTableSearch or DataTableFilter
+  state: { sorting, pagination, globalFilter, columnFilters },
   onSortingChange: setSorting,
   onPaginationChange: setPagination,
   onGlobalFilterChange: setGlobalFilter,
+  onColumnFiltersChange: setColumnFilters,
 });
 ```
 

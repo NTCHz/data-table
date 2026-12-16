@@ -144,7 +144,7 @@ npm install @tanstack/react-table-v9@npm:@tanstack/react-table@^9`}
 
     <H2>Pin a version</H2>
     <P>Add a release tag to install the same code every time:</P>
-    <CommandTabs args='add "NTCHz/data-table/data-table#v0.5.0"' />
+    <CommandTabs args='add "NTCHz/data-table/data-table#v0.6.0"' />
   </article>
 );
 
@@ -157,10 +157,10 @@ export const ApiReference: FC = () => (
       <a href="https://tanstack.com/table" className={LINK}>
         TanStack Table
       </a>{" "}
-      options for sorting, pagination, pinning, sizing and visibility, and
-      returns the table instance. Other features, such as row grouping or
-      per-column filter menus, have to be added to <C>use-data-table.ts</C>{" "}
-      first. The options you will reach for most:
+      options for sorting, filtering, pagination, pinning, sizing and
+      visibility, and returns the table instance. Other features, such as row
+      grouping, have to be added to <C>use-data-table.ts</C> first. The options
+      you will reach for most:
     </P>
     <PropTable
       head={["Option", "What it does"]}
@@ -285,6 +285,27 @@ export const ApiReference: FC = () => (
       <C>globalFilter</C>; with <C>manualFiltering</C>, control that state and
       send it to your server.
     </P>
+
+    <H2>DataTableFilter</H2>
+    <P>
+      From <C>data-table-filter.tsx</C>. Put one in the toolbar for each column
+      people filter by. It keeps the rows whose value is ticked. A column can
+      still have its own <C>filterFn</C>, but this menu sets an array, so use
+      one that accepts a list.
+    </P>
+    <PropTable
+      head={["Prop", "Type", "What it does"]}
+      rows={[
+        ["table", <C>DataTableInstance</C>, "The result of useDataTable."],
+        ["column", <C>string</C>, "Id of the column."],
+        ["title", <C>string</C>, "Button text. Defaults to the header."],
+        [
+          "options",
+          <C>{"{ value, label?, count? }[]"}</C>,
+          "The choices, in this order. Defaults to every value in the column. Required with manualFiltering: control columnFilters and send it to your server.",
+        ],
+      ]}
+    />
 
     <H2>selectColumn</H2>
     <P>

@@ -1,4 +1,8 @@
 import { DataTable, DataTableColumnToggle } from "@/components/ui/data-table";
+import {
+  DataTableFilter,
+  type DataTableFilterOption,
+} from "@/components/ui/data-table-filter";
 import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import { selectColumn } from "@/components/ui/data-table-select-column";
 import {
@@ -12,8 +16,10 @@ import {
 } from "@/hooks/use-data-table";
 import { tableLabels, type DataTableLabels } from "@/lib/data-table-labels";
 import {
+  act,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
   within,
@@ -665,6 +671,7 @@ it("shows every built-in text from meta.labels", async () => {
       <>
         <DataTableToolbar table={table} actions={<i />}>
           <DataTableSearch table={table} />
+          <DataTableFilter table={table} column="city" />
         </DataTableToolbar>
         <DataTableColumnToggle table={table} />
         <DataTable table={table} isLoading={options.data?.length === 0}>
@@ -683,8 +690,10 @@ it("shows every built-in text from meta.labels", async () => {
   const show = async (options: Partial<DataTableOptions<Person>>) => {
     const view = render(<Translated {...options} />);
     collect();
-    for (const name of ["~columnMenu", "~columns"]) {
-      await userEvent.click(screen.getAllByRole("button", { name })[0]);
+    for (const name of ["~columnMenu", "~columns", /^City/]) {
+      const button = screen.queryAllByRole("button", { name })[0];
+      if (!button) continue;
+      await userEvent.click(button);
       await screen.findByRole("menu");
       collect();
       await userEvent.keyboard("{Escape}");
@@ -698,6 +707,9 @@ it("shows every built-in text from meta.labels", async () => {
   await show({ initialState: { rowSelection: { 0: true } } });
   await show({ initialState: { columnPinning: { start: ["name"], end: [] } } });
   await show({ initialState: { globalFilter: "zzz" } });
+  await show({
+    initialState: { columnFilters: [{ id: "city", value: ["zzz"] }] },
+  });
   await show({ initialState: { pagination: { pageIndex: 9, pageSize: 2 } } });
   await show({ data: [] });
   render(<LabelledTable labels={fake} />);
@@ -717,3 +729,143 @@ const LabelledTable = ({
   const table = useDataTable({ data, columns, meta: { labels } });
   return <DataTable table={table} />;
 };
+
+describe("DataTableFilter", () => {
+  const staff: Person[] = [
+    ...people,
+    { name: "Dan", age: 30, city: "Bangkok" },
+    { name: "Eve", age: 25, city: "" },
+  ];
+
+  const Filtered = ({
+    options,
+    ...rest
+  }: Partial<DataTableOptions<Person>> & {
+    options?: DataTableFilterOption[];
+  }) => {
+    const table = useDataTable({
+      data: staff,
+      columns,
+      initialState: { pagination: { pageIndex: 0, pageSize: 2 } },
+      ...rest,
+    });
+    return (
+      <>
+        <DataTableFilter table={table} column="city" options={options} />
+        <DataTableFilter table={table} column="age" />
+        <DataTableFilter table={table} column="gone" />
+        <DataTable table={table}>
+          <DataTablePagination table={table} />
+        </DataTable>
+      </>
+    );
+  };
+
+  const open = async (name: RegExp) => {
+    const trigger = screen
+      .getAllByRole("button", { name })
+      .find(button => !button.closest("table"));
+    await userEvent.click(trigger!);
+    return screen.findByRole("menu");
+  };
+  const choices = (menu: HTMLElement) =>
+    within(menu)
+      .getAllByRole("menuitemcheckbox")
+      .map(item => item.textContent);
+  const tick = (menu: HTMLElement, name: RegExp) =>
+    userEvent.click(within(menu).getByRole("menuitemcheckbox", { name }));
+  const close = async () => {
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  };
+
+  it("lists values with counts, keeps any of those ticked and returns to page one", async () => {
+    render(<Filtered />);
+    await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+    const menu = await open(/^City/);
+    expect(choices(menu)).toEqual(["—1", "Bangkok2", "Phuket1", "Trang1"]);
+    await tick(menu, /Bangkok/);
+    await tick(menu, /Phuket/);
+    await close();
+    expect(rowRange("1–2 of 3")).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: /Bangkok, Phuket/ })
+    ).toBeVisible();
+  });
+
+  it("treats null, undefined and an empty text as one choice", async () => {
+    const blanks = [null, undefined, "", "Trang"].map(city => ({
+      name: String(city),
+      age: 1,
+      city,
+    })) as Person[];
+    render(<Filtered data={blanks} initialState={{}} />);
+    const menu = await open(/^City/);
+    expect(choices(menu)).toEqual(["—3", "Trang1"]);
+    await tick(menu, /—/);
+    await close();
+    expect(firstColumn()).toEqual(["null", "undefined", ""]);
+  });
+
+  it("filters by text, and null clears it", () => {
+    const { result } = renderHook(() => useDataTable({ data: staff, columns }));
+    const names = () =>
+      result.current.getFilteredRowModel().rows.map(row => row.original.name);
+    act(() => result.current.getColumn("city")?.setFilterValue("bang"));
+    expect(names()).toEqual(["Ann", "Dan"]);
+    act(() => result.current.getColumn("city")?.setFilterValue(null));
+    expect(names()).toHaveLength(5);
+  });
+
+  it("filters numbers by value, not as a range, and counts within other filters", async () => {
+    render(<Filtered />);
+    const ages = await open(/^Age/);
+    await tick(ages, /^20/);
+    await tick(ages, /^40/);
+    await close();
+    expect(firstColumn()).toEqual(["Ann", "Cat"]);
+    expect(choices(await open(/^City/))).toEqual(["Bangkok1", "Trang1"]);
+  });
+
+  it("offers to clear filters that leave nothing", async () => {
+    render(
+      <Filtered
+        initialState={{
+          globalFilter: "Bee",
+          columnFilters: [{ id: "city", value: ["Trang"] }],
+        }}
+      />
+    );
+    expect(screen.getByText("No row fits the current filters.")).toBeVisible();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Clear filters" })
+    );
+    expect(firstColumn()).toHaveLength(5);
+  });
+
+  it("with a server, shows the given options and reports the values", async () => {
+    const onColumnFiltersChange = vi.fn();
+    const onPaginationChange = vi.fn();
+    render(
+      <Filtered
+        manualFiltering
+        manualPagination
+        rowCount={50}
+        onColumnFiltersChange={onColumnFiltersChange}
+        onPaginationChange={onPaginationChange}
+        options={[
+          { value: "TRG", label: "Trang", count: 12 },
+          { value: "BKK", label: "Bangkok" },
+        ]}
+      />
+    );
+    const menu = await open(/^City/);
+    expect(choices(menu)).toEqual(["Trang12", "Bangkok"]);
+    await tick(menu, /Trang/);
+    expect(onColumnFiltersChange.mock.calls[0][0]([])).toEqual([
+      { id: "city", value: ["TRG"] },
+    ]);
+    expect(onPaginationChange).toHaveBeenCalled();
+    expect(firstColumn()).toHaveLength(5);
+  });
+});

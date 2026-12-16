@@ -31,6 +31,11 @@ export const EXAMPLES: readonly Page[] = [
     lead: "Filter every text and number column at once. No matches and no data each get their own message.",
   },
   {
+    id: "filters",
+    label: "Filters",
+    lead: "Tick the values to keep. Each count follows the search and the other filters. Best for columns with a short list of values, such as a status.",
+  },
+  {
     id: "row-selection",
     label: "Row Selection",
     lead: "Pick rows with checkboxes, or Shift-click a range. The actions take the toolbar's place, so the table never moves. The header checkbox covers the current page, and the count includes other pages.",

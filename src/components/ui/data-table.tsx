@@ -183,8 +183,10 @@ export const DataTable = <TData extends RowData>({
   const hasRows = rows.length > 0;
   const isEmpty = !hasRows && !isLoading && !error;
   const rowCount = table.getRowCount();
+  const query = table.state.globalFilter;
+  const hasFilters = table.state.columnFilters.length > 0;
   const hasNoMatches =
-    isEmpty && rowCount === 0 && Boolean(table.state.globalFilter);
+    isEmpty && rowCount === 0 && (Boolean(query) || hasFilters);
   // The current page no longer exists, e.g. after a server deleted rows.
   const isPastEnd = isEmpty && rowCount > 0;
   const skeletonRows =
@@ -386,7 +388,9 @@ export const DataTable = <TData extends RowData>({
             <EmptyHeader>
               <EmptyTitle>{labels.noMatches}</EmptyTitle>
               <EmptyDescription className="text-xs">
-                {labels.noMatchesHint(String(table.state.globalFilter))}
+                {hasFilters
+                  ? labels.noMatchesFilterHint
+                  : labels.noMatchesHint(String(query))}
               </EmptyDescription>
             </EmptyHeader>
             <Button
@@ -394,11 +398,12 @@ export const DataTable = <TData extends RowData>({
               size="sm"
               onClick={event => {
                 focusTable(event);
-                table.setGlobalFilter("");
+                if (query) table.setGlobalFilter("");
+                if (hasFilters) table.resetColumnFilters(true);
                 table.setPageIndex(0);
               }}
             >
-              {labels.clearSearch}
+              {hasFilters ? labels.clearFilters : labels.clearSearch}
             </Button>
           </Empty>
         )}

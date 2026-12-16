@@ -1,11 +1,14 @@
 import type { DataTableLabels } from "@/lib/data-table-labels";
 import {
+  columnFacetingFeature,
   columnFilteringFeature,
   columnOrderingFeature,
   columnPinningFeature,
   columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
+  createFacetedRowModel,
+  createFacetedUniqueValues,
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
@@ -45,7 +48,30 @@ export type DataTableMeta = {
 const isShiftClick = (event: unknown) =>
   (event as { nativeEvent?: MouseEvent }).nativeEvent?.shiftKey === true;
 
+/** null, undefined and "" look the same in a table, so they filter as one. */
+export const filterKey = (value: unknown) =>
+  value === "" ? null : (value ?? null);
+
+// A list means any of these values, as DataTableFilter sets. TanStack's own
+// default would read it as a text, or as a range on numbers and dates.
+const matchesFilter = Object.assign(
+  (
+    row: { getValue: (columnId: string) => unknown },
+    columnId: string,
+    filter: unknown
+  ) => {
+    const value = row.getValue(columnId);
+    return Array.isArray(filter)
+      ? filter.some(choice => filterKey(choice) === filterKey(value))
+      : String(value ?? "")
+          .toLowerCase()
+          .includes(String(filter).toLowerCase());
+  },
+  { autoRemove: (filter: unknown) => filterKey(filter) === null }
+);
+
 const features = tableFeatures({
+  columnFacetingFeature,
   columnFilteringFeature,
   columnOrderingFeature,
   columnPinningFeature,
@@ -56,6 +82,8 @@ const features = tableFeatures({
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
+  facetedRowModel: createFacetedRowModel(),
+  facetedUniqueValues: createFacetedUniqueValues(),
   filteredRowModel: createFilteredRowModel(),
   filterFns,
   // The intersections keep fields a project added to the global types.
@@ -244,7 +272,11 @@ export const useDataTable = <TData extends RowData>({
     sortDescFirst: false,
     isRowRangeSelectionEvent: isShiftClick,
     ...options,
-    defaultColumn: { minSize: MIN_COLUMN_SIZE, ...options.defaultColumn },
+    defaultColumn: {
+      minSize: MIN_COLUMN_SIZE,
+      filterFn: matchesFilter,
+      ...options.defaultColumn,
+    },
     features,
   });
   useStoredLayout(table, storageKey);

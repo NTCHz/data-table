@@ -7,7 +7,7 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data Table",
-      "description": "Table with search, row selection, sorting, pinning, resizing, drag-to-reorder, column visibility, saved column layout, loading states, pagination and five styles, on TanStack Table v9.",
+      "description": "Table with search, filters, row selection, sorting, pinning, resizing, drag-to-reorder, column visibility, saved column layout, loading states, pagination and five styles, on TanStack Table v9.",
       "dependencies": [
         "@dnd-kit/core@^6",
         "@dnd-kit/sortable@^10",
@@ -28,6 +28,10 @@
         },
         {
           "path": "src/components/ui/data-table-column-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/data-table-filter.tsx",
           "type": "registry:ui"
         },
         {

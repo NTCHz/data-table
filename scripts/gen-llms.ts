@@ -26,6 +26,7 @@ const text = `# data-table
 - Create the table with \`useDataTable\`, then pass it to \`DataTable\` and \`DataTableColumnToggle\`. Put \`DataTablePagination\` inside \`DataTable\` as its child.
 - Keep \`data\` and \`columns\` referentially stable. Never pass \`data ?? []\` inline.
 - For server data set \`manualSorting\`, \`manualPagination\` and \`rowCount\`, and control \`sorting\` and \`pagination\`. With \`DataTableSearch\`, also set \`manualFiltering\` and control \`globalFilter\`, or the search only covers the loaded page.
+- Filter by a column's values with \`<DataTableFilter table={table} column="status" />\` in the toolbar; no \`filterFn\` is needed. With \`manualFiltering\`, pass \`options\` and control \`columnFilters\`.
 - For row selection put \`selectColumn<Row>()\` first in \`columns\`, pass \`getRowId\`, and wrap bulk actions in \`<DataTableToolbar table={table} actions={...}>\`.
 - Pass \`isLoading\` and \`error\` to \`DataTable\` instead of rendering your own spinner or message. Give it an \`aria-label\`.
 - Colour a row with \`rowClassName\` returning \`[--dt-tint:...]\`. A \`bg-*\` class on the row does not show.
