@@ -21,12 +21,14 @@ const text = `# data-table
 ## Rules for agents
 
 - Install with \`npx shadcn@latest add ${REPO}/data-table\`. Pin a release with \`${REPO}/data-table#v${version}\`.
-- It needs @tanstack/react-table v9. The v8 API is different: pinning uses \`start\` and \`end\`, not \`left\` and \`right\`.
+- If the project has its own \`data-table.tsx\`, add \`--path src/components/data-table\`, or the CLI overwrites it.
+- It needs @tanstack/react-table v9. Installing upgrades v8 and breaks existing v8 tables; to keep them, install v9 under an npm alias (see the README). The v8 API is different: pinning uses \`start\` and \`end\`, not \`left\` and \`right\`.
 - Create the table with \`useDataTable\`, then pass it to \`DataTable\` and \`DataTableColumnToggle\`. Put \`DataTablePagination\` inside \`DataTable\` as its child.
 - Keep \`data\` and \`columns\` referentially stable. Never pass \`data ?? []\` inline.
 - For server data set \`manualSorting\`, \`manualPagination\` and \`rowCount\`, and control \`sorting\` and \`pagination\`. With \`DataTableSearch\`, also set \`manualFiltering\` and control \`globalFilter\`, or the search only covers the loaded page.
 - For row selection put \`selectColumn<Row>()\` first in \`columns\`, pass \`getRowId\`, and wrap bulk actions in \`<DataTableToolbar table={table} actions={...}>\`.
 - Pass \`isLoading\` and \`error\` to \`DataTable\` instead of rendering your own spinner or message. Give it an \`aria-label\`.
+- Colour a row with \`rowClassName\` returning \`[--dt-tint:...]\`. A \`bg-*\` class on the row does not show.
 - Right-align numbers with \`meta: { align: "end" }\` on the column.
 
 ## Guides

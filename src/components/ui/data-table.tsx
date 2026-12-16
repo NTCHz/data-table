@@ -60,7 +60,7 @@ const DRAG_DISTANCE = 6;
 
 // Base UI renders checkboxes and switches as spans, so tag names are not enough.
 const INTERACTIVE =
-  "a, button, input, select, textarea, label, [role=button], [role=checkbox], [role=switch], [role=radio], [role=combobox], [role=slider], [data-fixed]";
+  "a, button, input, select, textarea, label, [role=button], [role=checkbox], [role=switch], [role=radio], [role=combobox], [role=slider], [data-column=select]";
 
 const inOrder = <T,>(items: T[], rank: (item: T) => number) =>
   [...items].sort((a, b) => rank(a) - rank(b));
@@ -84,8 +84,17 @@ const MAX_SKELETON_ROWS = 10;
 
 // A tooltip only where the text is cut, so screen readers don't hear it twice.
 const showFullText = ({ currentTarget: cell }: MouseEvent<HTMLElement>) => {
-  cell.title =
-    cell.scrollWidth > cell.clientWidth ? (cell.textContent ?? "") : "";
+  const cut = [cell, ...cell.querySelectorAll<HTMLElement>("*")].filter(
+    element =>
+      element.scrollWidth > element.clientWidth &&
+      // sr-only text is a clipped 1px box
+      element.clientWidth > 1 &&
+      (element === cell || getComputedStyle(element).overflowX === "hidden")
+  );
+  cell.title = cut
+    .filter(element => !cut.some(x => x !== element && x.contains(element)))
+    .map(element => element.textContent)
+    .join("\n");
 };
 
 const focusTable = ({ currentTarget }: MouseEvent<HTMLElement>) =>
@@ -114,6 +123,8 @@ type DataTableProps<TData extends RowData> = {
   minRows?: number;
   enableColumnReorder?: boolean;
   onRowClick?: (row: TData) => void;
+  /** Classes for a row. Cells cover its background: set `--dt-tint` to colour it. */
+  rowClassName?: (row: TData) => string | undefined;
 };
 
 export const DataTable = <TData extends RowData>({
@@ -130,6 +141,7 @@ export const DataTable = <TData extends RowData>({
   minRows = 0,
   enableColumnReorder = true,
   onRowClick,
+  rowClassName,
 }: DataTableProps<TData>) => {
   // Without a fixed id, dnd-kit's own counter breaks hydration.
   const dndId = useId();
@@ -263,7 +275,8 @@ export const DataTable = <TData extends RowData>({
                     // Cells paint --dt-fill, so card corners and pinned cells stay clean.
                     "border-border/30 [--dt-fill:var(--dt-row)] [--dt-row:var(--dt-surface)] even:[--dt-row:var(--dt-stripe)] hover:bg-transparent has-aria-expanded:bg-transparent has-aria-expanded:[--dt-fill:var(--muted)] data-[state=selected]:bg-transparent data-[state=selected]:[--dt-row:color-mix(in_oklab,var(--primary)_14%,var(--dt-surface))]",
                     onRowClick &&
-                      "group/row cursor-pointer outline-none hover:[--dt-fill:color-mix(in_oklab,var(--primary)_8%,var(--dt-row))]"
+                      "group/row cursor-pointer outline-none hover:[--dt-fill:color-mix(in_oklab,var(--primary)_8%,var(--dt-row))]",
+                    rowClassName?.(row.original)
                   )}
                 >
                   {inOrder(row.getVisibleCells(), cell =>
@@ -272,11 +285,10 @@ export const DataTable = <TData extends RowData>({
                     <TableCell
                       key={cell.id}
                       data-column={cell.column.id}
-                      data-fixed={cell.column.columnDef.meta?.isFixed}
                       style={pinStyle(table, cell.column)}
                       onMouseEnter={showFullText}
                       className={cn(
-                        "truncate border-r-(length:--dt-line-width) border-r-(--dt-column-line) bg-(--dt-fill) px-(--dt-x) py-(--dt-y) transition-colors last:border-r-0",
+                        "truncate border-r-(length:--dt-line-width) border-r-(--dt-column-line) bg-(--dt-fill) bg-[image:linear-gradient(var(--dt-tint,transparent),var(--dt-tint,transparent))] px-(--dt-x) py-(--dt-y) transition-colors last:border-r-0",
                         // On the cells: their background would cover a ring on the row.
                         "group-focus-visible/row:shadow-[inset_0_2px_var(--ring),inset_0_-2px_var(--ring)] group-focus-visible/row:first:shadow-[inset_0_2px_var(--ring),inset_0_-2px_var(--ring),inset_2px_0_var(--ring)] group-focus-visible/row:last:shadow-[inset_0_2px_var(--ring),inset_0_-2px_var(--ring),inset_-2px_0_var(--ring)]",
                         ALIGN[cell.column.columnDef.meta?.align ?? "start"],
@@ -284,7 +296,7 @@ export const DataTable = <TData extends RowData>({
                           "border-y border-y-border first:rounded-l-lg first:border-l first:border-l-border last:rounded-r-lg last:border-r last:border-r-border",
                         cell.column.getIsPinned() &&
                           // A see-through fill over an opaque base, so scrolled cells never show.
-                          "sticky z-10 bg-card bg-[image:linear-gradient(var(--dt-fill),var(--dt-fill))]"
+                          "sticky z-10 bg-card bg-[image:linear-gradient(var(--dt-tint,transparent),var(--dt-tint,transparent)),linear-gradient(var(--dt-fill),var(--dt-fill))]"
                       )}
                     >
                       <table.FlexRender cell={cell} />

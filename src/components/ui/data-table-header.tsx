@@ -153,7 +153,7 @@ export const DataTableHeaderCell = <TData extends RowData>({
       }}
       className={cn(
         // A collapsed row border scrolls away from a sticky header; the shadow stays.
-        "group/head relative h-(--dt-header-height) border-r-(length:--dt-line-width) border-r-(--dt-header-line) bg-(--dt-header) text-xs font-semibold tracking-wider text-(--dt-header-fg) uppercase shadow-[inset_0_-1px_0_color-mix(in_oklab,var(--border)_50%,transparent)] last:border-r-0",
+        "group/head relative h-(--dt-header-height) border-r-(length:--dt-line-width) border-r-(--dt-header-line) bg-(--dt-header) px-(--dt-x) text-xs font-semibold tracking-wider text-(--dt-header-fg) uppercase shadow-[inset_0_-1px_0_color-mix(in_oklab,var(--border)_50%,transparent)] last:border-r-0",
         "group-data-[variant=cards]/table:shadow-none group-data-[variant=cards]/table:first:rounded-l-lg group-data-[variant=cards]/table:last:rounded-r-lg",
         "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit]",
         canSort &&
@@ -161,8 +161,6 @@ export const DataTableHeaderCell = <TData extends RowData>({
         sorted &&
           "text-(--dt-header-active) after:bg-current/5 hover:text-(--dt-header-active)",
         canMove && "touch-none",
-        align === "end" && "pe-(--dt-x)",
-        column.columnDef.meta?.isFixed && "ps-(--dt-x)",
         isPinned && "sticky z-10",
         isDragging && "z-20 shadow-lg ring-1 ring-primary/40"
       )}
@@ -196,11 +194,16 @@ export const DataTableHeaderCell = <TData extends RowData>({
             onPointerDown={event => event.stopPropagation()}
             onClick={() => column.pin(isPinned ? false : "start")}
             className={cn(
-              { start: "mr-4 ml-auto", center: "mr-1", end: "mr-auto" }[align],
-              "relative z-1 shrink-0 cursor-pointer rounded p-0.5 transition-colors outline-none hover:text-(--dt-header-strong) focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-current",
+              "relative z-1 shrink-0 cursor-pointer rounded p-0.5 transition-colors outline-none hover:text-(--dt-header-strong) focus-visible:ring-2 focus-visible:ring-current",
               isPinned
                 ? "text-(--dt-header-active)"
-                : "text-current/60 opacity-0 group-hover/head:opacity-100 pointer-coarse:opacity-100"
+                : // Out of the flow while hidden, so it takes no width from the label.
+                  "text-current/60 pointer-fine:absolute pointer-fine:inset-y-0 pointer-fine:my-auto pointer-fine:h-fit pointer-fine:bg-(--dt-header) pointer-fine:opacity-0 pointer-fine:group-hover/head:opacity-100 pointer-fine:focus-visible:opacity-100",
+              { start: "ml-auto", center: "", end: "mr-auto" }[align],
+              !isPinned &&
+                (align === "end"
+                  ? "pointer-fine:left-1.5"
+                  : "pointer-fine:right-1.5")
             )}
           >
             {isPinned ? (

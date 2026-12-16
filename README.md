@@ -12,12 +12,27 @@ Requires a project set up with `shadcn init`.
 
 ```bash
 npx shadcn@latest add NTCHz/data-table/data-table
-npx shadcn@latest add NTCHz/data-table/data-table#v0.3.0   # pin to a tag
+npx shadcn@latest add NTCHz/data-table/data-table#v0.3.1   # pin to a tag
 ```
 
 If you have edited `table.tsx` or another shadcn file this uses, the CLI asks before overwriting it. Answer `N` to keep yours.
 
-The CLI also installs `@tanstack/react-table@^9`, `@dnd-kit/core`, `@dnd-kit/sortable`, `lucide-react` and the shadcn components it uses. A project on TanStack Table v8 has to migrate first.
+The CLI also installs `@tanstack/react-table@^9`, `@dnd-kit/core`, `@dnd-kit/sortable`, `lucide-react` and the shadcn components it uses.
+
+### If you already have a data table
+
+The command above overwrites your own `data-table.tsx` and upgrades TanStack Table v8 to v9. Check with `--dry-run`. To keep both, install into another folder, then delete the copies of shadcn files you already have; the table imports yours:
+
+```bash
+npx shadcn@latest add NTCHz/data-table/data-table --path src/components/data-table
+```
+
+To stay on v8, install v9 next to it and change `@tanstack/react-table` to `@tanstack/react-table-v9` in the files you just added:
+
+```bash
+npm install @tanstack/react-table@^8
+npm install @tanstack/react-table-v9@npm:@tanstack/react-table@^9
+```
 
 ## Use
 
@@ -77,6 +92,17 @@ Pass `getRowId` when rows can be selected. Read the selection with `table.getSel
 | `appearance`         | `default`, `soft`, `solid`, `contrast`, `glass`          |
 | `density`            | `compact`, `default`, `comfortable`                      |
 | pagination `variant` | `numbers` (default), `simple`, `load-more`               |
+
+To colour single rows, return a `--dt-tint` from `rowClassName`. Cells cover the row's own background:
+
+```tsx
+<DataTable
+  table={table}
+  rowClassName={order =>
+    order.isLate ? "[--dt-tint:--alpha(var(--color-red-500)/10%)]" : undefined
+  }
+/>
+```
 
 Colours come from your theme. `glass` needs a colourful background behind it. To add your own, edit `data-table-styles.ts`.
 

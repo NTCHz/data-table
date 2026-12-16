@@ -24,7 +24,7 @@ import {
   type TableOptions,
 } from "@tanstack/react-table";
 
-// room for a short label, the sort icon and the pin button
+// room for a short label and the sort icon
 const MIN_COLUMN_SIZE = 60;
 
 export type DataTableColumnMeta = {

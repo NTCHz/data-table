@@ -100,11 +100,38 @@ export const Installation: FC = () => (
       <C>data-table-styles.ts</C> and <C>use-data-table.ts</C>, and installs{" "}
       <C>@tanstack/react-table</C> v9, <C>@dnd-kit/core</C>,{" "}
       <C>@dnd-kit/sortable</C>, <C>lucide-react</C> and the shadcn components
-      the table uses. A project on TanStack Table v8 has to migrate first.
+      the table uses.{" "}
     </P>
     <P>
       If you have edited <C>table.tsx</C> or another shadcn file it uses, the
       CLI asks before overwriting. Answer <C>N</C> to keep yours.
+    </P>
+
+    <H2>If you already have a data table</H2>
+    <P>
+      Two things can clash: a <C>data-table.tsx</C> of your own, which the CLI
+      would overwrite, and TanStack Table v8, which it would upgrade to v9. Run{" "}
+      <C>add</C> with <C>--dry-run</C> first to see the list of files. To keep
+      your own, install into another folder:
+    </P>
+    <CommandTabs args={`${ADD} --path src/components/data-table`} />
+    <P>
+      The shadcn files land there too. Where you already have one, such as{" "}
+      <C>button.tsx</C>, the table imports yours, so delete the copy. Import the
+      table and <C>use-data-table</C> from the new folder.
+    </P>
+    <P>
+      Still on v8? Keep it, and install v9 next to it under another name (npm
+      shown):
+    </P>
+    <Code
+      code={`npm install @tanstack/react-table@^8
+npm install @tanstack/react-table-v9@npm:@tanstack/react-table@^9`}
+    />
+    <P>
+      Then change <C>@tanstack/react-table</C> to{" "}
+      <C>@tanstack/react-table-v9</C> in the files you just added. Both versions
+      ship to the browser until you move the old tables over.
     </P>
 
     <H2>3. Use it</H2>
@@ -117,7 +144,7 @@ export const Installation: FC = () => (
 
     <H2>Pin a version</H2>
     <P>Add a release tag to install the same code every time:</P>
-    <CommandTabs args='add "NTCHz/data-table/data-table#v0.3.0"' />
+    <CommandTabs args='add "NTCHz/data-table/data-table#v0.3.1"' />
   </article>
 );
 
@@ -208,11 +235,33 @@ export const ApiReference: FC = () => (
           "Makes rows clickable and focusable.",
         ],
         [
+          "rowClassName",
+          <C>(row) =&gt; string</C>,
+          "Classes for a row. To colour it, return a --dt-tint, as below.",
+        ],
+        [
           "enableColumnReorder",
           <C>boolean</C>,
           "Set to false to stop headers from being dragged.",
         ],
       ]}
+    />
+
+    <H2>Colour a row</H2>
+    <P>
+      Cells cover the background of their row, so <C>bg-*</C> on it does not
+      show. Set <C>--dt-tint</C> instead. Use a see-through colour, and hover
+      and selection stay visible:
+    </P>
+    <Code
+      code={`<DataTable
+  table={table}
+  rowClassName={order =>
+    order.status === "Refunded"
+      ? "[--dt-tint:--alpha(var(--color-red-500)/10%)]"
+      : undefined
+  }
+/>`}
     />
 
     <H2>Your own colours</H2>

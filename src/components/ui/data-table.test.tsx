@@ -418,3 +418,70 @@ it("drops the page checkbox for single selection and forgets deleted rows", asyn
   rerender(<WithToolbar enableMultiRowSelection={false} data={remaining} />);
   expect(screen.queryByText("1 selected")).toBeNull();
 });
+
+const RowHarness = ({ onRowClick }: { onRowClick?: (row: Person) => void }) => {
+  const table = useDataTable({ data: people, columns: rowColumns });
+  return (
+    <DataTable
+      table={table}
+      onRowClick={onRowClick}
+      rowClassName={person => (person.age > 35 ? "tinted" : undefined)}
+    />
+  );
+};
+
+const rowColumns: DataTableColumnDef<Person>[] = [
+  selectColumn<Person>(),
+  {
+    accessorKey: "name",
+    header: "Name",
+    cell: ({ row }) => (
+      <div>
+        <i style={{ overflow: "hidden" }}>online</i>
+        <span style={{ overflow: "hidden" }}>{row.original.name}</span>
+        <span style={{ overflow: "hidden" }}>{row.original.city}</span>
+      </div>
+    ),
+  },
+  { id: "open", header: "", meta: { isFixed: true }, cell: () => <svg /> },
+];
+
+it("opens the row from a fixed column, but not from beside its checkbox", async () => {
+  const onRowClick = vi.fn();
+  render(<RowHarness onRowClick={onRowClick} />);
+  const [select, , open] = within(screen.getAllByRole("row")[1]).getAllByRole(
+    "cell"
+  );
+  await userEvent.click(select);
+  expect(onRowClick).not.toHaveBeenCalled();
+  await userEvent.click(open.firstElementChild!);
+  expect(onRowClick).toHaveBeenCalledExactlyOnceWith(people[0]);
+});
+
+const setWidth = (element: HTMLElement, visible: number, full: number) => {
+  vi.spyOn(element, "clientWidth", "get").mockReturnValue(visible);
+  vi.spyOn(element, "scrollWidth", "get").mockReturnValue(full);
+};
+
+it("shows every text cut inside the cell, but not screen-reader text", async () => {
+  render(<RowHarness />);
+  const text = screen.getByText("Bee");
+  const cell = text.closest("td")!;
+  await userEvent.hover(cell);
+  expect(cell.title).toBe("");
+  await userEvent.unhover(cell);
+  setWidth(within(cell).getByText("online"), 1, 40);
+  setWidth(text, 20, 50);
+  setWidth(within(cell).getByText("Phuket"), 20, 50);
+  await userEvent.hover(cell);
+  expect(cell.title).toBe("Bee\nPhuket");
+});
+
+it("adds a class to the rows that rowClassName picks", () => {
+  render(<RowHarness />);
+  const tinted = screen
+    .getAllByRole("row")
+    .filter(row => row.classList.contains("tinted"));
+  expect(tinted).toHaveLength(1);
+  expect(tinted[0]).toHaveTextContent("Ann");
+});
