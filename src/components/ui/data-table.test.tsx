@@ -10,7 +10,14 @@ import {
   type DataTableColumnDef,
   type DataTableOptions,
 } from "@/hooks/use-data-table";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { tableLabels, type DataTableLabels } from "@/lib/data-table-labels";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 
@@ -54,6 +61,16 @@ const rowRange = (text: string) =>
   screen.getByText(
     (_, node) => node?.tagName === "SPAN" && node.textContent === text
   );
+
+const openMenu = async (column: string) => {
+  const name = `${column} column options`;
+  await userEvent.click(screen.getByRole("button", { name }));
+  return screen.findByRole("menu");
+};
+const choose = async (column: string, item: string) => {
+  const menu = await openMenu(column);
+  await userEvent.click(within(menu).getByRole("menuitem", { name: item }));
+};
 
 it("sorts from the keyboard and reports aria-sort", async () => {
   const user = userEvent.setup();
@@ -127,15 +144,14 @@ it("hides a column from the menu", async () => {
 });
 
 it("freezes pinned columns in place with stacked offsets", async () => {
-  const user = userEvent.setup();
   render(<Harness />);
-  await user.click(screen.getByRole("button", { name: "Pin Age" }));
-  await user.click(screen.getByRole("button", { name: "Pin City" }));
+  await choose("Age", "Pin");
+  await choose("City", "Pin");
   expect(headers()).toEqual(["Name", "Age", "City"]);
   expect(firstColumn()).toEqual(["Bee", "Ann", "Cat"]);
   expect(header(/Age/).style.insetInlineStart).toBe("0px");
   expect(header(/City/).style.insetInlineStart).toBe("80px");
-  await user.click(screen.getByRole("button", { name: "Unpin Age" }));
+  await choose("Age", "Unpin");
   expect(header(/City/).style.insetInlineStart).toBe("0px");
 });
 
@@ -146,7 +162,7 @@ it("reorders columns from the keyboard, except pinned ones", async () => {
   await user.keyboard("{Alt>}{ArrowRight}{/Alt}");
   expect(headers()).toEqual(["Age", "Name", "City"]);
   expect(firstColumn()).toEqual(["30", "40", "20"]);
-  await user.click(screen.getByRole("button", { name: "Pin Name" }));
+  await choose("Name", "Pin");
   within(header(/Name/)).getByRole("button", { name: "Name" }).focus();
   await user.keyboard("{Alt>}{ArrowRight}{/Alt}");
   expect(headers()).toEqual(["Age", "Name", "City"]);
@@ -582,3 +598,122 @@ describe("storageKey", () => {
     expect(headers()).toEqual(["Name", "Age", "City"]);
   });
 });
+
+it("moves and resizes a column by clicks alone", async () => {
+  render(<Harness />);
+  await choose("Name", "Move right");
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  await choose("Name", "Move right");
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  // The menu stays open while the width changes.
+  const menu = await openMenu("Name");
+  const item = (name: string) => within(menu).getByRole("menuitem", { name });
+  expect(item("Move right")).toHaveAttribute("aria-disabled", "true");
+  expect(
+    screen
+      .getAllByRole("columnheader", { hidden: true })
+      .map(cell => cell.textContent)
+  ).toEqual(["Age", "City", "Name"]);
+  const width = () =>
+    screen
+      .getByRole("separator", { name: "Resize Name", hidden: true })
+      .getAttribute("aria-valuenow");
+  await userEvent.click(item("Wider"));
+  expect(width()).toBe("140");
+  await userEvent.click(item("Narrower"));
+  await userEvent.click(item("Narrower"));
+  expect(width()).toBe("60");
+  expect(item("Narrower")).toHaveAttribute("aria-disabled", "true");
+});
+
+it("leaves out the column menu when a column can do nothing", () => {
+  render(
+    <Harness
+      enableColumnPinning={false}
+      enableColumnResizing={false}
+      columns={[{ accessorKey: "name", meta: { isFixed: true } }]}
+    />
+  );
+  expect(screen.queryByRole("button", { name: /column options/ })).toBeNull();
+});
+
+it("falls back to English for an undefined label", () => {
+  const labels = { rows: undefined, columnMenu: undefined };
+  render(<LabelledTable data={people} labels={labels} />);
+  expect(
+    screen.getByRole("button", { name: "Name column options" })
+  ).toBeVisible();
+  expect(document.body).not.toHaveTextContent(/draggable|space bar/);
+});
+
+it("shows every built-in text from meta.labels", async () => {
+  const fake = Object.fromEntries(
+    Object.entries(tableLabels({ options: {} })).map(([key, value]) => [
+      key,
+      typeof value === "string" ? `~${key}` : () => `~${key}`,
+    ])
+  );
+  const Translated = (options: Partial<DataTableOptions<Person>>) => {
+    const table = useDataTable({
+      data: people,
+      columns: selectable,
+      meta: { labels: fake },
+      initialState: { pagination: { pageIndex: 0, pageSize: 2 } },
+      ...options,
+    });
+    return (
+      <>
+        <DataTableToolbar table={table} actions={<i />}>
+          <DataTableSearch table={table} />
+        </DataTableToolbar>
+        <DataTableColumnToggle table={table} />
+        <DataTable table={table} isLoading={options.data?.length === 0}>
+          <DataTablePagination table={table} />
+          <DataTablePagination table={table} variant="simple" />
+          <DataTablePagination table={table} variant="load-more" />
+        </DataTable>
+      </>
+    );
+  };
+  const seen = new Set<string>();
+  const collect = () =>
+    document.body.innerHTML
+      .match(/~\w+/g)
+      ?.forEach(text => seen.add(text.slice(1)));
+  const show = async (options: Partial<DataTableOptions<Person>>) => {
+    const view = render(<Translated {...options} />);
+    collect();
+    for (const name of ["~columnMenu", "~columns"]) {
+      await userEvent.click(screen.getAllByRole("button", { name })[0]);
+      await screen.findByRole("menu");
+      collect();
+      await userEvent.keyboard("{Escape}");
+    }
+    const sizes = screen.queryAllByRole("combobox")[0];
+    if (sizes) await userEvent.click(sizes);
+    collect();
+    view.unmount();
+  };
+  await show({});
+  await show({ initialState: { rowSelection: { 0: true } } });
+  await show({ initialState: { columnPinning: { start: ["name"], end: [] } } });
+  await show({ initialState: { globalFilter: "zzz" } });
+  await show({ initialState: { pagination: { pageIndex: 9, pageSize: 2 } } });
+  await show({ data: [] });
+  render(<LabelledTable labels={fake} />);
+  collect();
+  expect(Object.keys(fake).filter(key => !seen.has(key))).toEqual([]);
+});
+
+const NO_PEOPLE: Person[] = [];
+
+const LabelledTable = ({
+  data = NO_PEOPLE,
+  labels,
+}: {
+  data?: Person[];
+  labels: Partial<DataTableLabels>;
+}) => {
+  const table = useDataTable({ data, columns, meta: { labels } });
+  return <DataTable table={table} />;
+};

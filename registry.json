@@ -27,6 +27,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/components/ui/data-table-column-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/components/ui/data-table-header.tsx",
           "type": "registry:ui"
         },
@@ -48,6 +52,14 @@
         },
         {
           "path": "src/lib/data-table-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/data-table-columns.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/data-table-labels.ts",
           "type": "registry:lib"
         }
       ]

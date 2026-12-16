@@ -48,17 +48,17 @@ export const EXAMPLES: readonly Page[] = [
   {
     id: "column-pinning",
     label: "Column Pinning",
-    lead: "Keep columns in view while the rest scroll sideways. A pinned column stays where it is until it reaches the edge. Hover or focus a header for its pin button.",
+    lead: "Keep columns in view while the rest scroll sideways. A pinned column stays where it is until it reaches the edge. Hover or focus a header and open its menu to pin it.",
   },
   {
     id: "column-resizing",
     label: "Column Resizing",
-    lead: "Drag a header edge, or focus it and use the left and right arrow keys. Double-click it to fit the column to its content.",
+    lead: "Drag a header edge, or focus it and use the left and right arrow keys. Double-click it to fit the column to its content. The header menu does the same by click or tap.",
   },
   {
     id: "column-reordering",
     label: "Column Reordering",
-    lead: "Drag a header sideways, or focus it and press Alt with the left or right arrow key. Pinned columns stay put.",
+    lead: "Drag a header sideways, or focus it and press Alt with the left or right arrow key. The header menu moves a column by click or tap. Pinned columns stay put.",
   },
   {
     id: "column-visibility",
@@ -89,6 +89,11 @@ export const EXAMPLES: readonly Page[] = [
     id: "server-side",
     label: "Server-side Data",
     lead: "Own the sorting and pagination state, send it to your API, and pass back one page of rows with the total count.",
+  },
+  {
+    id: "translation",
+    label: "Translation",
+    lead: "Pass your own texts as meta.labels. Leave one out and it stays English. This table is in Thai.",
   },
   {
     id: "empty-state",

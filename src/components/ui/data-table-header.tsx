@@ -2,68 +2,34 @@
 // TanStack column and header objects keep their identity while their getters
 // change, so React Compiler would cache stale sort, pin and size values.
 
+import { DataTableColumnMenu } from "@/components/ui/data-table-column-menu";
 import { TableHead } from "@/components/ui/table";
 import type {
-  DataTableColumn,
-  DataTableColumnDef,
   DataTableHeader,
   DataTableInstance,
 } from "@/hooks/use-data-table";
-import { cn } from "@/lib/utils";
-import { arrayMove, useSortable } from "@dnd-kit/sortable";
-import type { RowData } from "@tanstack/react-table";
 import {
-  ChevronDown,
-  ChevronsUpDown,
-  ChevronUp,
-  Pin,
-  PinOff,
-} from "lucide-react";
-import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
+  columnLabel,
+  fitColumn,
+  isMovable,
+  movableNeighbour,
+  moveColumn,
+  pinStyle,
+  resizeColumn,
+} from "@/lib/data-table-columns";
+import { tableLabels } from "@/lib/data-table-labels";
+import { cn } from "@/lib/utils";
+import { useSortable } from "@dnd-kit/sortable";
+import type { RowData } from "@tanstack/react-table";
+import { ChevronDown, ChevronsUpDown, ChevronUp } from "lucide-react";
+import type { KeyboardEvent } from "react";
 
 const KEYBOARD_RESIZE_STEP = 10;
-const AUTO_FIT_MAX = 600;
 
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
 const SORT_ICON = { asc: ChevronUp, desc: ChevronDown } as const;
 
 type WithTable<TData extends RowData> = { table: DataTableInstance<TData> };
-
-export const columnLabel = <TData extends RowData>(
-  column: DataTableColumn<TData>
-) => {
-  const { header } = column.columnDef as DataTableColumnDef<TData>;
-  return typeof header === "string" ? header : column.id;
-};
-
-// getAllLeafColumns follows columnOrder only. TanStack's visible cells and
-// headers hoist pinned columns to the edge; here they freeze where they are.
-export const visibleColumns = <TData extends RowData>(
-  table: DataTableInstance<TData>
-) => table.getAllLeafColumns().filter(column => column.getIsVisible());
-
-export const pinStyle = <TData extends RowData>(
-  table: DataTableInstance<TData>,
-  column: DataTableColumn<TData>
-): CSSProperties | undefined => {
-  const side = column.getIsPinned();
-  if (!side) return undefined;
-  const columns = visibleColumns(table);
-  const index = columns.findIndex(({ id }) => id === column.id);
-  const outer =
-    side === "start" ? columns.slice(0, index) : columns.slice(index + 1);
-  const offset = outer
-    .filter(other => other.getIsPinned() === side)
-    .reduce((sum, other) => sum + other.getSize(), 0);
-  return side === "start"
-    ? { insetInlineStart: offset }
-    : { insetInlineEnd: offset };
-};
-
-/** Pinned and fixed columns keep their slot when others are reordered. */
-export const isMovable = <TData extends RowData>(
-  column: DataTableColumn<TData>
-) => !column.getIsPinned() && !column.columnDef.meta?.isFixed;
 
 const ALIGN = {
   start: undefined,
@@ -71,29 +37,6 @@ const ALIGN = {
   // icons go first, so the label ends where the numbers do
   end: "flex-row-reverse",
 } as const;
-
-export const moveColumn = <TData extends RowData>(
-  table: DataTableInstance<TData>,
-  fromId: string,
-  toId: string
-) => {
-  const ids = table.getAllLeafColumns().map(column => column.id);
-  const canMove = (id: string) => {
-    const column = table.getColumn(id);
-    return column !== undefined && isMovable(column);
-  };
-  if (!canMove(fromId) || !canMove(toId)) return;
-  const movable = ids.filter(canMove);
-  const moved = arrayMove(
-    movable,
-    movable.indexOf(fromId),
-    movable.indexOf(toId)
-  );
-  // Pinned columns keep their slot; the others fill the rest in their new order.
-  table.setColumnOrder(
-    ids.map(id => (canMove(id) ? moved[movable.indexOf(id)] : id))
-  );
-};
 
 type HeaderCellProps<TData extends RowData> = WithTable<TData> & {
   header: DataTableHeader<TData>;
@@ -122,12 +65,10 @@ export const DataTableHeaderCell = <TData extends RowData>({
     });
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    const step = ({ ArrowLeft: -1, ArrowRight: 1 } as const)[event.key];
     if (!canMove || !event.altKey || !step) return;
     event.preventDefault();
-    const columns = visibleColumns(table).filter(isMovable);
-    const index = columns.findIndex(({ id }) => id === column.id);
-    const neighbour = columns[index + step];
+    const neighbour = movableNeighbour(table, column, step);
     if (neighbour) moveColumn(table, column.id, neighbour.id);
   };
 
@@ -186,32 +127,12 @@ export const DataTableHeaderCell = <TData extends RowData>({
         ) : (
           content
         )}
-        {isLeaf && column.getCanPin() && (
-          <button
-            type="button"
-            aria-label={isPinned ? `Unpin ${label}` : `Pin ${label}`}
-            title={isPinned ? "Unpin column" : "Pin column"}
-            onPointerDown={event => event.stopPropagation()}
-            onClick={() => column.pin(isPinned ? false : "start")}
-            className={cn(
-              "relative z-1 shrink-0 cursor-pointer rounded p-0.5 transition-colors outline-none hover:text-(--dt-header-strong) focus-visible:ring-2 focus-visible:ring-current",
-              isPinned
-                ? "text-(--dt-header-active)"
-                : // Out of the flow while hidden, so it takes no width from the label.
-                  "text-current/60 pointer-fine:absolute pointer-fine:inset-y-0 pointer-fine:my-auto pointer-fine:h-fit pointer-fine:bg-(--dt-header) pointer-fine:opacity-0 pointer-fine:group-hover/head:opacity-100 pointer-fine:focus-visible:opacity-100",
-              { start: "ml-auto", center: "", end: "mr-auto" }[align],
-              !isPinned &&
-                (align === "end"
-                  ? "pointer-fine:left-1.5"
-                  : "pointer-fine:right-1.5")
-            )}
-          >
-            {isPinned ? (
-              <PinOff aria-hidden className="size-3" />
-            ) : (
-              <Pin aria-hidden className="size-3" />
-            )}
-          </button>
+        {isLeaf && (
+          <DataTableColumnMenu
+            table={table}
+            column={column}
+            canReorder={canReorder}
+          />
         )}
       </div>
       {isLeaf && column.getCanResize() && (
@@ -221,62 +142,42 @@ export const DataTableHeaderCell = <TData extends RowData>({
   );
 };
 
-// Lays the content out unconstrained, inside the cell so it inherits its styles.
-const contentWidth = (cell: HTMLElement) => {
-  const probe = document.createElement("div");
-  probe.className = cell.className;
-  probe.style.cssText =
-    "position:absolute;visibility:hidden;width:max-content;transform:none";
-  probe.append(...[...cell.childNodes].map(node => node.cloneNode(true)));
-  cell.append(probe);
-  const { width } = probe.getBoundingClientRect();
-  probe.remove();
-  return width + 1;
-};
-
 const ResizeHandle = <TData extends RowData>({
   table,
   header,
   label,
 }: WithTable<TData> & { header: DataTableHeader<TData>; label: string }) => {
   const { column } = header;
-  const setSize = (size: number) =>
-    table.setColumnSizing(sizing => ({ ...sizing, [column.id]: size }));
+  const labels = tableLabels(table);
 
   const onKeyDown = (event: KeyboardEvent) => {
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!direction || event.altKey) return;
     event.preventDefault();
-    setSize(column.getSize() + direction * KEYBOARD_RESIZE_STEP);
-  };
-
-  const fitToContent = (event: MouseEvent<HTMLElement>) => {
-    const cells = event.currentTarget
-      .closest("table")
-      ?.querySelectorAll<HTMLElement>("[data-column]");
-    const widths = [...(cells ?? [])]
-      .filter(cell => cell.dataset.column === column.id)
-      .map(contentWidth);
-    setSize(Math.ceil(Math.min(Math.max(...widths), AUTO_FIT_MAX)));
+    resizeColumn(
+      table,
+      column,
+      column.getSize() + direction * KEYBOARD_RESIZE_STEP
+    );
   };
 
   return (
     <div
       role="separator"
       tabIndex={0}
-      title="Drag to resize, double-click to fit"
+      title={labels.resizeHint}
       aria-orientation="vertical"
-      aria-label={`Resize ${label}`}
+      aria-label={labels.resize(label)}
       aria-valuenow={column.getSize()}
       aria-valuemin={column.columnDef.minSize}
       aria-valuemax={column.columnDef.maxSize}
       onPointerDown={event => event.stopPropagation()}
       onMouseDown={header.getResizeHandler()}
       onTouchStart={header.getResizeHandler()}
-      onDoubleClick={fitToContent}
+      onDoubleClick={event => fitColumn(table, column, event.currentTarget)}
       onKeyDown={onKeyDown}
       className={cn(
-        "absolute inset-y-0 end-0 z-10 w-1 cursor-col-resize touch-none outline-none select-none hover:bg-(--dt-header-active)/50 focus-visible:bg-(--dt-header-active)/50 pointer-coarse:w-3",
+        "absolute inset-y-0 end-0 z-10 w-1 cursor-col-resize touch-none outline-none select-none hover:bg-(--dt-header-active)/50 focus-visible:bg-(--dt-header-active)/50 pointer-coarse:w-2",
         column.getIsResizing() && "bg-(--dt-header-active)/70"
       )}
     />

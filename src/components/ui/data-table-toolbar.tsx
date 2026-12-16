@@ -5,6 +5,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { DataTableInstance } from "@/hooks/use-data-table";
+import { tableLabels } from "@/lib/data-table-labels";
 import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import { Search, X } from "lucide-react";
@@ -44,7 +45,7 @@ export const DataTableToolbar = <TData extends RowData>({
       )}
     >
       <p role="status" className={isSelecting ? "font-medium" : "sr-only"}>
-        {isSelecting ? `${selected} selected` : ""}
+        {isSelecting ? tableLabels(table).selected(selected) : ""}
       </p>
       {isSelecting ? (
         <>
@@ -60,7 +61,7 @@ export const DataTableToolbar = <TData extends RowData>({
             }}
           >
             <X aria-hidden />
-            Clear selection
+            {tableLabels(table).clearSelection}
           </Button>
         </>
       ) : (
@@ -78,7 +79,7 @@ type DataTableSearchProps<TData extends RowData> = {
 
 export const DataTableSearch = <TData extends RowData>({
   table,
-  placeholder = "Search",
+  placeholder = tableLabels(table).search,
   className,
 }: DataTableSearchProps<TData>) => (
   <div className={cn("relative w-full max-w-60", className)}>

@@ -1,3 +1,4 @@
+import type { DataTableLabels } from "@/lib/data-table-labels";
 import {
   columnFilteringFeature,
   columnOrderingFeature,
@@ -21,6 +22,7 @@ import {
   type ReactTable,
   type RowData,
   type TableFeatures,
+  type TableMeta,
   type TableOptions,
 } from "@tanstack/react-table";
 import { useEffect, useLayoutEffect, useRef } from "react";
@@ -33,6 +35,11 @@ export type DataTableColumnMeta = {
   align?: "start" | "center" | "end";
   /** Keeps the column out of drag-to-reorder. */
   isFixed?: boolean;
+};
+
+export type DataTableMeta = {
+  /** Replaces built-in texts, e.g. with a translation. */
+  labels?: Partial<DataTableLabels>;
 };
 
 const isShiftClick = (event: unknown) =>
@@ -51,8 +58,9 @@ const features = tableFeatures({
   rowSortingFeature,
   filteredRowModel: createFilteredRowModel(),
   filterFns,
-  // The intersection keeps fields a project added to the global ColumnMeta.
+  // The intersections keep fields a project added to the global types.
   columnMeta: {} as DataTableColumnMeta & ColumnMeta<TableFeatures, RowData>,
+  tableMeta: {} as DataTableMeta & TableMeta<TableFeatures, RowData>,
   paginatedRowModel: createPaginatedRowModel(),
   sortedRowModel: createSortedRowModel(),
   sortFns,

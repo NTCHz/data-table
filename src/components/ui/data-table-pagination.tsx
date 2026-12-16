@@ -3,6 +3,7 @@
 // Compiler would cache stale page values.
 
 import type { DataTableInstance } from "@/hooks/use-data-table";
+import { tableLabels, type DataTableLabels } from "@/lib/data-table-labels";
 import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
@@ -50,6 +51,7 @@ export const DataTablePagination = <TData extends RowData>({
   pageSizeOptions = PAGE_SIZE_OPTIONS,
   variant = "numbers",
 }: DataTablePaginationProps<TData>) => {
+  const labels = tableLabels(table);
   const { pageIndex, pageSize } = table.state.pagination;
   // Not the current size: that one has already grown if this remounts.
   const step = table.initialState.pagination.pageSize;
@@ -71,7 +73,8 @@ export const DataTablePagination = <TData extends RowData>({
         className={cn(BAR, "outline-none")}
       >
         <p aria-live="polite" className="text-[0.6875rem] tabular-nums">
-          {firstRow}–{lastRow} <span className="opacity-60">of</span> {rowCount}
+          {firstRow}–{lastRow} <span className="opacity-60">{labels.of}</span>{" "}
+          {rowCount}
         </p>
         {lastRow < rowCount && (
           <PageButton
@@ -85,7 +88,7 @@ export const DataTablePagination = <TData extends RowData>({
             }}
             className="border px-3"
           >
-            Load more
+            {labels.loadMore}
           </PageButton>
         )}
       </div>
@@ -96,7 +99,7 @@ export const DataTablePagination = <TData extends RowData>({
       <div className="flex items-center gap-3 text-[0.6875rem]">
         <p aria-live="polite" className="whitespace-nowrap tabular-nums">
           <span className="max-sm:hidden">
-            {firstRow}–{lastRow} <span className="opacity-60">of</span>{" "}
+            {firstRow}–{lastRow} <span className="opacity-60">{labels.of}</span>{" "}
             {rowCount}
           </span>
           <span className="sm:hidden">
@@ -104,6 +107,7 @@ export const DataTablePagination = <TData extends RowData>({
           </span>
         </p>
         <PageSizeInput
+          labels={labels}
           pageSize={pageSize}
           rowCount={rowCount}
           maxSize={table.options.manualPagination ? undefined : rowCount}
@@ -112,7 +116,7 @@ export const DataTablePagination = <TData extends RowData>({
         />
       </div>
       <nav
-        aria-label="Pagination"
+        aria-label={labels.pagination}
         className={cn(
           "ml-auto flex items-center gap-0.5",
           // Always its own line on phones, or the buttons would jump as the list grows.
@@ -120,7 +124,7 @@ export const DataTablePagination = <TData extends RowData>({
         )}
       >
         <PageButton
-          aria-label="Previous page"
+          aria-label={labels.previousPage}
           disabled={!table.getCanPreviousPage()}
           onClick={() => table.previousPage()}
         >
@@ -128,7 +132,7 @@ export const DataTablePagination = <TData extends RowData>({
         </PageButton>
         {variant === "simple" ? (
           <span className="px-2 text-xs tabular-nums max-sm:hidden">
-            Page {pageIndex + 1} of {pageCount}
+            {labels.pageOf(pageIndex + 1, pageCount)}
           </span>
         ) : (
           <div className="flex items-center sm:gap-0.5 sm:px-1">
@@ -144,7 +148,7 @@ export const DataTablePagination = <TData extends RowData>({
               ) : (
                 <PageButton
                   key={page}
-                  aria-label={`Page ${page}`}
+                  aria-label={labels.page(page)}
                   aria-current={page === pageIndex + 1 ? "page" : undefined}
                   onClick={() => table.setPageIndex(page - 1)}
                   className="aria-[current=page]:bg-(--dt-page,var(--primary)) aria-[current=page]:text-(--dt-page-fg,var(--primary-foreground)) max-sm:px-0"
@@ -156,7 +160,7 @@ export const DataTablePagination = <TData extends RowData>({
           </div>
         )}
         <PageButton
-          aria-label="Next page"
+          aria-label={labels.nextPage}
           disabled={!table.getCanNextPage()}
           onClick={() => table.nextPage()}
         >
@@ -180,6 +184,7 @@ const PageButton = ({ className, ...props }: ComponentProps<"button">) => (
 );
 
 type PageSizeInputProps = {
+  labels: DataTableLabels;
   pageSize: number;
   rowCount: number;
   /** Offered as "all rows". Left out when a server would have to send them. */
@@ -189,6 +194,7 @@ type PageSizeInputProps = {
 };
 
 const PageSizeInput = ({
+  labels,
   pageSize,
   rowCount,
   maxSize,
@@ -244,7 +250,7 @@ const PageSizeInput = ({
   return (
     <div className="flex items-center gap-1.5">
       <label htmlFor={id} className="max-sm:sr-only">
-        Rows
+        {labels.rows}
       </label>
       <div className="relative">
         <input
@@ -285,7 +291,7 @@ const PageSizeInput = ({
           <ul
             id={`${id}-list`}
             role="listbox"
-            aria-label="Rows per page"
+            aria-label={labels.rowsPerPage}
             // Keeps focus in the input, which would otherwise close the list first.
             onMouseDown={event => event.preventDefault()}
             className="absolute bottom-full left-0 z-50 mb-1 w-full rounded-md border bg-popover p-1 text-xs text-popover-foreground tabular-nums shadow-md"

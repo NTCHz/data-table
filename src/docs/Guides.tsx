@@ -96,8 +96,8 @@ export const Installation: FC = () => (
     <H2>2. Add the table</H2>
     <CommandTabs args={ADD} />
     <P>
-      This writes the <C>data-table*.tsx</C> components,{" "}
-      <C>data-table-styles.ts</C> and <C>use-data-table.ts</C>, and installs{" "}
+      This writes the <C>data-table*.tsx</C> components, <C>data-table-*.ts</C>{" "}
+      helpers and <C>use-data-table.ts</C>, and installs{" "}
       <C>@tanstack/react-table</C> v9, <C>@dnd-kit/core</C>,{" "}
       <C>@dnd-kit/sortable</C>, <C>lucide-react</C> and the shadcn components
       the table uses.{" "}
@@ -144,7 +144,7 @@ npm install @tanstack/react-table-v9@npm:@tanstack/react-table@^9`}
 
     <H2>Pin a version</H2>
     <P>Add a release tag to install the same code every time:</P>
-    <CommandTabs args='add "NTCHz/data-table/data-table#v0.4.0"' />
+    <CommandTabs args='add "NTCHz/data-table/data-table#v0.5.0"' />
   </article>
 );
 
@@ -174,6 +174,10 @@ export const ApiReference: FC = () => (
           "Remembers order, widths, pins and hidden columns in this browser's localStorage, under this key.",
         ],
         ["state", "Slices of state you control, with their on…Change handler."],
+        [
+          "meta.labels",
+          "Replaces built-in texts. Type the object as DataTableLabels to be sure none is missing.",
+        ],
         ["manualSorting", "You sort the data, usually on the server."],
         ["manualPagination", "You pass one page of data. Needs rowCount."],
         ["rowCount", "Total number of rows on the server."],

@@ -6,6 +6,7 @@ import type {
   DataTableColumnDef,
   DataTableInstance,
 } from "@/hooks/use-data-table";
+import { tableLabels } from "@/lib/data-table-labels";
 import type { RowData } from "@tanstack/react-table";
 
 const CHECKBOX = "block size-4 cursor-pointer accent-primary dark:scheme-dark";
@@ -21,7 +22,7 @@ const SelectPage = <TData extends RowData>({
   return (
     <input
       type="checkbox"
-      aria-label="Select all rows on this page"
+      aria-label={tableLabels(table).selectPage}
       className={CHECKBOX}
       ref={input => {
         if (input)
@@ -54,10 +55,10 @@ export const selectColumn = <
   header: ({ table }) => (
     <SelectPage table={table as DataTableInstance<TData>} />
   ),
-  cell: ({ row }) => (
+  cell: ({ row, table }) => (
     <input
       type="checkbox"
-      aria-label={`Select row ${row.id}`}
+      aria-label={tableLabels(table).selectRow(row.id)}
       className={CHECKBOX}
       checked={row.getIsSelected()}
       disabled={!row.getCanSelect()}

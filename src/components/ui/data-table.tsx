@@ -3,14 +3,7 @@
 // change, so React Compiler would cache stale sort, pin and size values.
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  columnLabel,
-  DataTableHeaderCell,
-  isMovable,
-  moveColumn,
-  pinStyle,
-  visibleColumns,
-} from "@/components/ui/data-table-header";
+import { DataTableHeaderCell } from "@/components/ui/data-table-header";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -37,6 +30,14 @@ import {
   type DataTableInstance,
 } from "@/hooks/use-data-table";
 import {
+  columnLabel,
+  isMovable,
+  moveColumn,
+  pinStyle,
+  visibleColumns,
+} from "@/lib/data-table-columns";
+import { tableLabels } from "@/lib/data-table-labels";
+import {
   CARD_GAP,
   rowHeight,
   tableTokens,
@@ -62,6 +63,20 @@ import { useId, type MouseEvent, type ReactNode } from "react";
 
 // px the pointer travels before a click on a header becomes a drag
 const DRAG_DISTANCE = 6;
+
+const silent = () => undefined;
+
+// dnd-kit announces drags in English, with instructions for keys that do nothing
+// here. Only a pointer can drag: the header menu and Alt+Arrow are for everyone else.
+const DND_ACCESSIBILITY = {
+  announcements: {
+    onDragStart: silent,
+    onDragOver: silent,
+    onDragEnd: silent,
+    onDragCancel: silent,
+  },
+  screenReaderInstructions: { draggable: "" },
+};
 
 // Base UI renders checkboxes and switches as spans, so tag names are not enough.
 const INTERACTIVE =
@@ -155,6 +170,7 @@ export const DataTable = <TData extends RowData>({
       activationConstraint: { distance: DRAG_DISTANCE },
     })
   );
+  const labels = tableLabels(table);
   const { rows } = table.getRowModel();
   const columns = visibleColumns(table);
   const order = new Map(columns.map((column, index) => [column.id, index]));
@@ -191,6 +207,7 @@ export const DataTable = <TData extends RowData>({
   return (
     <DndContext
       id={dndId}
+      accessibility={DND_ACCESSIBILITY}
       sensors={sensors}
       modifiers={[({ transform }) => ({ ...transform, y: 0 })]}
       onDragEnd={onDragEnd}
@@ -349,7 +366,7 @@ export const DataTable = <TData extends RowData>({
           />
         )}
         <p role="status" className="sr-only">
-          {isLoading ? "Loading" : hasNoMatches ? "No matches" : ""}
+          {isLoading ? labels.loading : hasNoMatches ? labels.noMatches : ""}
         </p>
         {error && (
           <div
@@ -367,9 +384,9 @@ export const DataTable = <TData extends RowData>({
         {hasNoMatches && (
           <Empty className="min-h-65">
             <EmptyHeader>
-              <EmptyTitle>No matches</EmptyTitle>
+              <EmptyTitle>{labels.noMatches}</EmptyTitle>
               <EmptyDescription className="text-xs">
-                Nothing matches “{String(table.state.globalFilter)}”.
+                {labels.noMatchesHint(String(table.state.globalFilter))}
               </EmptyDescription>
             </EmptyHeader>
             <Button
@@ -381,14 +398,14 @@ export const DataTable = <TData extends RowData>({
                 table.setPageIndex(0);
               }}
             >
-              Clear search
+              {labels.clearSearch}
             </Button>
           </Empty>
         )}
         {isPastEnd && (
           <Empty className="min-h-65">
             <EmptyHeader>
-              <EmptyTitle>Nothing on this page</EmptyTitle>
+              <EmptyTitle>{labels.emptyPage}</EmptyTitle>
             </EmptyHeader>
             <Button
               variant="outline"
@@ -398,7 +415,7 @@ export const DataTable = <TData extends RowData>({
                 table.setPageIndex(0);
               }}
             >
-              Go to the first page
+              {labels.firstPage}
             </Button>
           </Empty>
         )}
@@ -411,9 +428,9 @@ export const DataTable = <TData extends RowData>({
                 <EmptyMedia variant="icon" className="size-10 [&_svg]:size-6!">
                   <Inbox aria-hidden strokeWidth={1.5} />
                 </EmptyMedia>
-                <EmptyTitle>No data available</EmptyTitle>
+                <EmptyTitle>{labels.empty}</EmptyTitle>
                 <EmptyDescription className="text-xs">
-                  Data will appear here when available
+                  {labels.emptyHint}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -435,7 +452,7 @@ export const DataTableColumnToggle = <TData extends RowData>({
       className={buttonVariants({ variant: "outline", size: "sm" })}
     >
       <Settings2 aria-hidden />
-      Columns
+      {tableLabels(table).columns}
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" className="w-44">
       {table
@@ -452,7 +469,7 @@ export const DataTableColumnToggle = <TData extends RowData>({
         ))}
       <DropdownMenuSeparator />
       <DropdownMenuItem onClick={() => resetColumnLayout(table)}>
-        Reset columns
+        {tableLabels(table).resetColumns}
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>

@@ -2,7 +2,7 @@
 
 Data table for shadcn projects (Tailwind v4), distributed as a **shadcn registry**: the source is copied into your repo. Built on TanStack Table v9.
 
-Search · row selection · sorting · column pinning · resizing · drag to reorder · show/hide columns · saved column layout · sticky header · pagination · loading, empty and error states
+Search · row selection · sorting · column pinning · resizing · drag to reorder · show/hide columns · saved column layout · translation · sticky header · pagination · loading, empty and error states
 
 Docs and live examples: https://data-table.shipfold.com
 
@@ -12,7 +12,7 @@ Requires a project set up with `shadcn init`.
 
 ```bash
 npx shadcn@latest add NTCHz/data-table/data-table
-npx shadcn@latest add NTCHz/data-table/data-table#v0.4.0   # pin to a tag
+npx shadcn@latest add NTCHz/data-table/data-table#v0.5.0   # pin to a tag
 ```
 
 If you have edited `table.tsx` or another shadcn file this uses, the CLI asks before overwriting it. Answer `N` to keep yours.
@@ -86,6 +86,20 @@ const table = useDataTable({ data, columns, storageKey: "orders" });
 
 Order, widths, pins and hidden columns are kept in `localStorage` under that key, so use a different key for every table. `DataTableColumnToggle` has a "Reset columns" item. To store the layout on a server instead, control those slices with `state` and their `on…Change` handlers.
 
+### Translation
+
+```tsx
+const table = useDataTable({
+  data,
+  columns,
+  meta: {
+    labels: { rows: "แถว", selected: count => `เลือกแล้ว ${count} รายการ` },
+  },
+});
+```
+
+Every built-in text can be replaced; the rest stay English. `src/lib/data-table-labels.ts` lists them, and the [Thai example](https://data-table.shipfold.com/docs/translation) is complete.
+
 ### Styles
 
 ```tsx
@@ -137,6 +151,7 @@ If `rowCount` can shrink, move `pageIndex` back yourself when it falls past the 
 
 ## Behaviour to know
 
+- Hover or focus a header for its menu: move, resize and pin without dragging. On touch screens the button always shows.
 - A pinned column freezes where it is, and cannot be dragged until it is unpinned.
 - With nested (grouped) columns, only the bottom header row sticks when a column is pinned.
 - The header sticks inside the table box, so give `DataTable` a max height.
