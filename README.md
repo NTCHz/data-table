@@ -2,7 +2,7 @@
 
 Data table for shadcn projects (Tailwind v4), distributed as a **shadcn registry**: the source is copied into your repo. Built on TanStack Table v9.
 
-Search · row selection · sorting · column pinning · resizing · drag to reorder · show/hide columns · sticky header · pagination · loading, empty and error states
+Search · row selection · sorting · column pinning · resizing · drag to reorder · show/hide columns · saved column layout · sticky header · pagination · loading, empty and error states
 
 Docs and live examples: https://data-table.shipfold.com
 
@@ -12,7 +12,7 @@ Requires a project set up with `shadcn init`.
 
 ```bash
 npx shadcn@latest add NTCHz/data-table/data-table
-npx shadcn@latest add NTCHz/data-table/data-table#v0.3.1   # pin to a tag
+npx shadcn@latest add NTCHz/data-table/data-table#v0.4.0   # pin to a tag
 ```
 
 If you have edited `table.tsx` or another shadcn file this uses, the CLI asks before overwriting it. Answer `N` to keep yours.
@@ -77,6 +77,14 @@ const columns = [
 ```
 
 Pass `getRowId` when rows can be selected. Read the selection with `table.getSelectedRowModel().rows`, or with `table.getSelectedRowIds()` when a server pages, since only the current page is loaded. Call `table.resetRowSelection(true)` after deleting rows.
+
+### Saved column layout
+
+```tsx
+const table = useDataTable({ data, columns, storageKey: "orders" });
+```
+
+Order, widths, pins and hidden columns are kept in `localStorage` under that key, so use a different key for every table. `DataTableColumnToggle` has a "Reset columns" item. To store the layout on a server instead, control those slices with `state` and their `on…Change` handlers.
 
 ### Styles
 

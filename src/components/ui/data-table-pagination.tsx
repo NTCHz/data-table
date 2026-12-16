@@ -36,7 +36,7 @@ const pageList = (current: number, total: number): (number | null)[] => {
 };
 
 const BAR =
-  "flex items-center justify-between gap-2 border-t border-border/50 bg-[var(--dt-footer,color-mix(in_oklab,var(--muted)_20%,transparent))] px-3 py-2.5 text-muted-foreground group-data-[variant=cards]/table:border-t-0 group-data-[variant=cards]/table:px-1";
+  "flex max-sm:flex-wrap items-center justify-between gap-2 border-t border-border/50 bg-[var(--dt-footer,color-mix(in_oklab,var(--muted)_20%,transparent))] px-3 py-2.5 text-muted-foreground group-data-[variant=cards]/table:border-t-0 group-data-[variant=cards]/table:px-1";
 
 type DataTablePaginationProps<TData extends RowData> = {
   table: DataTableInstance<TData>;
@@ -111,7 +111,14 @@ export const DataTablePagination = <TData extends RowData>({
           onChange={size => table.setPageSize(size)}
         />
       </div>
-      <nav aria-label="Pagination" className="flex items-center gap-0.5">
+      <nav
+        aria-label="Pagination"
+        className={cn(
+          "ml-auto flex items-center gap-0.5",
+          // Always its own line on phones, or the buttons would jump as the list grows.
+          variant === "numbers" && "max-sm:w-full max-sm:justify-between"
+        )}
+      >
         <PageButton
           aria-label="Previous page"
           disabled={!table.getCanPreviousPage()}
@@ -124,7 +131,7 @@ export const DataTablePagination = <TData extends RowData>({
             Page {pageIndex + 1} of {pageCount}
           </span>
         ) : (
-          <div className="hidden items-center gap-0.5 px-1 sm:flex">
+          <div className="flex items-center sm:gap-0.5 sm:px-1">
             {pageList(pageIndex + 1, pageCount).map((page, index) =>
               page === null ? (
                 <span
@@ -140,7 +147,7 @@ export const DataTablePagination = <TData extends RowData>({
                   aria-label={`Page ${page}`}
                   aria-current={page === pageIndex + 1 ? "page" : undefined}
                   onClick={() => table.setPageIndex(page - 1)}
-                  className="aria-[current=page]:bg-(--dt-page,var(--primary)) aria-[current=page]:text-(--dt-page-fg,var(--primary-foreground))"
+                  className="aria-[current=page]:bg-(--dt-page,var(--primary)) aria-[current=page]:text-(--dt-page-fg,var(--primary-foreground)) max-sm:px-0"
                 >
                   {page}
                 </PageButton>

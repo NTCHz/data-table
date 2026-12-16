@@ -66,6 +66,11 @@ export const EXAMPLES: readonly Page[] = [
     lead: "Let people choose the columns they need. Columns with enableHiding: false stay out of the menu.",
   },
   {
+    id: "saved-layout",
+    label: "Saved Layout",
+    lead: "Give the table a storageKey, and each person's column order, widths, pins and hidden columns survive a reload. Change something, then refresh the page. Reset columns in the menu undoes it all.",
+  },
+  {
     id: "sticky-header",
     label: "Sticky Header",
     lead: "Give the table a max height and its rows scroll under the header.",

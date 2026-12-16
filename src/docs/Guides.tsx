@@ -144,7 +144,7 @@ npm install @tanstack/react-table-v9@npm:@tanstack/react-table@^9`}
 
     <H2>Pin a version</H2>
     <P>Add a release tag to install the same code every time:</P>
-    <CommandTabs args='add "NTCHz/data-table/data-table#v0.3.1"' />
+    <CommandTabs args='add "NTCHz/data-table/data-table#v0.4.0"' />
   </article>
 );
 
@@ -169,6 +169,10 @@ export const ApiReference: FC = () => (
         ["columns", "Column definitions, typed as DataTableColumnDef<Row>."],
         ["getRowId", "Returns a stable id for a row. Defaults to its index."],
         ["initialState", "Starting sort, page, pins, widths and visibility."],
+        [
+          "storageKey",
+          "Remembers order, widths, pins and hidden columns in this browser's localStorage, under this key.",
+        ],
         ["state", "Slices of state you control, with their on…Change handler."],
         ["manualSorting", "You sort the data, usually on the server."],
         ["manualPagination", "You pass one page of data. Needs rowCount."],
@@ -297,8 +301,9 @@ export const ApiReference: FC = () => (
 
     <H2>DataTableColumnToggle</H2>
     <P>
-      A menu that shows and hides columns. It takes <C>table</C>. A column with
-      a text <C>header</C> is listed by that text, any other by its id.
+      A menu that shows and hides columns, and resets their layout. It takes{" "}
+      <C>table</C>. A column with a text <C>header</C> is listed by that text,
+      any other by its id.
     </P>
 
     <H2>DataTablePagination</H2>

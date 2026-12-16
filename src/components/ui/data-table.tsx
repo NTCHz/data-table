@@ -15,6 +15,8 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -30,7 +32,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { DataTableInstance } from "@/hooks/use-data-table";
+import {
+  resetColumnLayout,
+  type DataTableInstance,
+} from "@/hooks/use-data-table";
 import {
   CARD_GAP,
   rowHeight,
@@ -445,6 +450,10 @@ export const DataTableColumnToggle = <TData extends RowData>({
             {columnLabel(column)}
           </DropdownMenuCheckboxItem>
         ))}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onClick={() => resetColumnLayout(table)}>
+        Reset columns
+      </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
 );

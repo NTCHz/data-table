@@ -12,6 +12,7 @@ import {
 } from "@/hooks/use-data-table";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 
 type Person = { name: string; age: number; city: string };
 
@@ -484,4 +485,100 @@ it("adds a class to the rows that rowClassName picks", () => {
     .filter(row => row.classList.contains("tinted"));
   expect(tinted).toHaveLength(1);
   expect(tinted[0]).toHaveTextContent("Ann");
+});
+
+describe("storageKey", () => {
+  const KEY = "people-table";
+  const saved = () => JSON.parse(localStorage.getItem(KEY) ?? "null");
+  const moveNameRight = async () => {
+    within(header(/Name/)).getByRole("button", { name: "Name" }).focus();
+    await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
+  };
+
+  beforeEach(() => localStorage.clear());
+
+  it("restores the layout after a remount, also in StrictMode", async () => {
+    const first = render(<Harness storageKey={KEY} />);
+    await moveNameRight();
+    first.unmount();
+    render(
+      <StrictMode>
+        <Harness storageKey={KEY} />
+      </StrictMode>
+    );
+    expect(headers()).toEqual(["Age", "Name", "City"]);
+    expect(saved()).toEqual({ columnOrder: ["age", "name", "city"] });
+  });
+
+  it("stores nothing until the layout changes, and clears it on reset", async () => {
+    render(
+      <Harness
+        storageKey={KEY}
+        initialState={{ columnVisibility: { city: false } }}
+      />
+    );
+    expect(saved()).toBeNull();
+    await moveNameRight();
+    expect(saved()).not.toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Columns" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Reset columns" })
+    );
+    expect(saved()).toBeNull();
+    expect(
+      screen
+        .getAllByRole("columnheader", { hidden: true })
+        .map(cell => cell.textContent)
+    ).toEqual(["Name", "Age"]);
+  });
+
+  it("puts a column added since the last visit after its neighbour, also when columns load late", () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ columnOrder: ["gone", "name", "city"] })
+    );
+    const { rerender } = render(<Harness storageKey={KEY} columns={[]} />);
+    rerender(<Harness storageKey={KEY} columns={columns} />);
+    expect(headers()).toEqual(["Name", "Age", "City"]);
+    expect(saved().columnOrder).toEqual(["gone", "name", "age", "city"]);
+  });
+
+  it("does not carry a layout over to another key", async () => {
+    const other = JSON.stringify({ columnSizing: { age: 90 } });
+    localStorage.setItem("other", other);
+    const { rerender } = render(<Harness storageKey={KEY} />);
+    await moveNameRight();
+    rerender(<Harness storageKey="other" />);
+    expect(headers()).toEqual(["Name", "Age", "City"]);
+    expect(localStorage.getItem("other")).toBe(other);
+    rerender(<Harness storageKey={KEY} />);
+    expect(headers()).toEqual(["Age", "Name", "City"]);
+  });
+
+  it("restores the right order when the key and the columns change together", () => {
+    localStorage.setItem(KEY, JSON.stringify({ columnOrder: ["age", "name"] }));
+    localStorage.setItem(
+      "other",
+      JSON.stringify({ columnOrder: ["city", "name"] })
+    );
+    const { rerender } = render(
+      <Harness storageKey={KEY} columns={columns.slice(0, 2)} />
+    );
+    rerender(<Harness storageKey="other" columns={[columns[0], columns[2]]} />);
+    expect(headers()).toEqual(["City", "Name"]);
+    expect(JSON.parse(localStorage.getItem("other")!).columnOrder).toEqual([
+      "city",
+      "name",
+    ]);
+  });
+
+  it.each([
+    "{broken",
+    "null",
+    '{"columnOrder":[1],"columnSizing":{"name":"wide"},"columnPinning":{"start":"name"},"columnVisibility":[false]}',
+  ])("ignores unusable data: %s", value => {
+    localStorage.setItem(KEY, value);
+    render(<Harness storageKey={KEY} />);
+    expect(headers()).toEqual(["Name", "Age", "City"]);
+  });
 });
