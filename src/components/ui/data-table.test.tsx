@@ -3,6 +3,10 @@ import {
   DataTableFilter,
   type DataTableFilterOption,
 } from "@/components/ui/data-table-filter";
+import {
+  tableLabels,
+  type DataTableLabels,
+} from "@/components/ui/data-table-labels";
 import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import { selectColumn } from "@/components/ui/data-table-select-column";
 import {
@@ -13,8 +17,7 @@ import {
   useDataTable,
   type DataTableColumnDef,
   type DataTableOptions,
-} from "@/hooks/use-data-table";
-import { tableLabels, type DataTableLabels } from "@/lib/data-table-labels";
+} from "@/components/ui/use-data-table";
 import {
   act,
   fireEvent,

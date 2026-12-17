@@ -2,11 +2,11 @@
 // Row and table objects keep their identity while their getters change, so
 // React Compiler would cache a stale selection.
 
+import { tableLabels } from "@/components/ui/data-table-labels";
 import type {
   DataTableColumnDef,
   DataTableInstance,
-} from "@/hooks/use-data-table";
-import { tableLabels } from "@/lib/data-table-labels";
+} from "@/components/ui/use-data-table";
 import type { RowData } from "@tanstack/react-table";
 
 const CHECKBOX = "block size-4 cursor-pointer accent-primary dark:scheme-dark";

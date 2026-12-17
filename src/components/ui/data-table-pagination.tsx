@@ -2,8 +2,11 @@
 // The table instance keeps its identity while its getters change, so React
 // Compiler would cache stale page values.
 
-import type { DataTableInstance } from "@/hooks/use-data-table";
-import { tableLabels, type DataTableLabels } from "@/lib/data-table-labels";
+import {
+  tableLabels,
+  type DataTableLabels,
+} from "@/components/ui/data-table-labels";
+import type { DataTableInstance } from "@/components/ui/use-data-table";
 import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";

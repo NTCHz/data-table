@@ -3,6 +3,15 @@
 // Compiler would cache stale pin and size values.
 
 import {
+  columnLabel,
+  fitColumn,
+  isMovable,
+  movableNeighbour,
+  moveColumn,
+  resizeColumn,
+} from "@/components/ui/data-table-columns";
+import { tableLabels } from "@/components/ui/data-table-labels";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -11,16 +20,7 @@ import {
 import type {
   DataTableColumn,
   DataTableInstance,
-} from "@/hooks/use-data-table";
-import {
-  columnLabel,
-  fitColumn,
-  isMovable,
-  movableNeighbour,
-  moveColumn,
-  resizeColumn,
-} from "@/lib/data-table-columns";
-import { tableLabels } from "@/lib/data-table-labels";
+} from "@/components/ui/use-data-table";
 import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import {

@@ -37,7 +37,7 @@ const IMPORTS = `import {
   DataTableColumnToggle,
 } from "@/components/ui/data-table";
 import { DataTablePagination } from "@/components/ui/data-table-pagination";
-import { useDataTable, type DataTableColumnDef } from "@/hooks/use-data-table";`;
+import { useDataTable, type DataTableColumnDef } from "@/components/ui/use-data-table";`;
 
 export const Introduction: FC = () => (
   <article>
@@ -96,8 +96,8 @@ export const Installation: FC = () => (
     <H2>2. Add the table</H2>
     <CommandTabs args={ADD} />
     <P>
-      This writes the <C>data-table*.tsx</C> components, <C>data-table-*.ts</C>{" "}
-      helpers and <C>use-data-table.ts</C>, and installs{" "}
+      This writes every file of the table, including the <C>useDataTable</C>{" "}
+      hook, into your <C>components/ui</C> folder, and installs{" "}
       <C>@tanstack/react-table</C> v9, <C>@dnd-kit/core</C>,{" "}
       <C>@dnd-kit/sortable</C>, <C>lucide-react</C> and the shadcn components
       the table uses.{" "}
@@ -134,6 +134,22 @@ npm install @tanstack/react-table-v9@npm:@tanstack/react-table@^9`}
       ship to the browser until you move the old tables over.
     </P>
 
+    <H2>Upgrading from 0.6 or older</H2>
+    <P>
+      Since 0.7 the hook and the helpers sit in <C>components/ui</C> with the
+      table, instead of <C>hooks</C> and <C>lib</C>. Add the new version, answer{" "}
+      <C>y</C>
+      for the <C>data-table*</C> files and <C>N</C> for the shadcn files you
+      edited, delete the old copies (in the folders your <C>components.json</C>{" "}
+      names), and import from <C>@/components/ui/use-data-table</C> and
+      <C>@/components/ui/data-table-labels</C>. If you had edited a file,
+      compare before you delete it.
+    </P>
+    <Code
+      code={`npx shadcn@latest add "NTCHz/data-table/data-table#v0.7.0"
+rm src/hooks/use-data-table.ts src/lib/data-table-*.ts   # your old copies`}
+    />
+
     <H2>3. Use it</H2>
     <Code code={`${IMPORTS}\n\n${USAGE}`} />
     <P>
@@ -144,7 +160,7 @@ npm install @tanstack/react-table-v9@npm:@tanstack/react-table@^9`}
 
     <H2>Pin a version</H2>
     <P>Add a release tag to install the same code every time:</P>
-    <CommandTabs args='add "NTCHz/data-table/data-table#v0.6.1"' />
+    <CommandTabs args='add "NTCHz/data-table/data-table#v0.7.0"' />
   </article>
 );
 

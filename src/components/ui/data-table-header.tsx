@@ -3,11 +3,6 @@
 // change, so React Compiler would cache stale sort, pin and size values.
 
 import { DataTableColumnMenu } from "@/components/ui/data-table-column-menu";
-import { TableHead } from "@/components/ui/table";
-import type {
-  DataTableHeader,
-  DataTableInstance,
-} from "@/hooks/use-data-table";
 import {
   columnLabel,
   fitColumn,
@@ -16,8 +11,13 @@ import {
   moveColumn,
   pinStyle,
   resizeColumn,
-} from "@/lib/data-table-columns";
-import { tableLabels } from "@/lib/data-table-labels";
+} from "@/components/ui/data-table-columns";
+import { tableLabels } from "@/components/ui/data-table-labels";
+import { TableHead } from "@/components/ui/table";
+import type {
+  DataTableHeader,
+  DataTableInstance,
+} from "@/components/ui/use-data-table";
 import { cn } from "@/lib/utils";
 import { useSortable } from "@dnd-kit/sortable";
 import type { RowData } from "@tanstack/react-table";

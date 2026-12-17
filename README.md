@@ -12,12 +12,21 @@ Requires a project set up with `shadcn init`.
 
 ```bash
 npx shadcn@latest add NTCHz/data-table/data-table
-npx shadcn@latest add NTCHz/data-table/data-table#v0.6.1   # pin to a tag
+npx shadcn@latest add NTCHz/data-table/data-table#v0.7.0   # pin to a tag
 ```
 
 If you have edited `table.tsx` or another shadcn file this uses, the CLI asks before overwriting it. Answer `N` to keep yours.
 
-The CLI also installs `@tanstack/react-table@^9`, `@dnd-kit/core`, `@dnd-kit/sortable`, `lucide-react` and the shadcn components it uses.
+All files go into your `components/ui` folder, the `useDataTable` hook included. The CLI also installs `@tanstack/react-table@^9`, `@dnd-kit/core`, `@dnd-kit/sortable`, `lucide-react` and the shadcn components it uses.
+
+### Upgrading from 0.6 or older
+
+Since 0.7 the hook and the helpers sit in `components/ui` with the table, instead of `hooks` and `lib`. Add the new version, answer `y` for the `data-table*` files and `N` for the shadcn files you edited, delete the old copies (in the folders your `components.json` names), and import from `@/components/ui/use-data-table` and `@/components/ui/data-table-labels`. If you had edited one of them, compare before you delete it.
+
+```bash
+npx shadcn@latest add "NTCHz/data-table/data-table#v0.7.0"
+rm src/hooks/use-data-table.ts src/lib/data-table-*.ts   # your old copies
+```
 
 ### If you already have a data table
 
@@ -112,7 +121,7 @@ const table = useDataTable({
 });
 ```
 
-Every built-in text can be replaced; the rest stay English. `src/lib/data-table-labels.ts` lists them, and the [Thai example](https://data-table.shipfold.com/docs/translation) is complete.
+Every built-in text can be replaced; the rest stay English. `src/components/ui/data-table-labels.ts` lists them, and the [Thai example](https://data-table.shipfold.com/docs/translation) is complete.
 
 ### Styles
 

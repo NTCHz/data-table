@@ -51,20 +51,20 @@
           "type": "registry:ui"
         },
         {
-          "path": "src/hooks/use-data-table.ts",
-          "type": "registry:hook"
+          "path": "src/components/ui/use-data-table.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/lib/data-table-styles.ts",
-          "type": "registry:lib"
+          "path": "src/components/ui/data-table-styles.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/lib/data-table-columns.ts",
-          "type": "registry:lib"
+          "path": "src/components/ui/data-table-columns.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/lib/data-table-labels.ts",
-          "type": "registry:lib"
+          "path": "src/components/ui/data-table-labels.ts",
+          "type": "registry:ui"
         }
       ]
     }

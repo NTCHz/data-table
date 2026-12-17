@@ -1,12 +1,15 @@
 import { DataTable, DataTableColumnToggle } from "@/components/ui/data-table";
+import type { DataTableLabels } from "@/components/ui/data-table-labels";
 import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import { selectColumn } from "@/components/ui/data-table-select-column";
 import {
   DataTableSearch,
   DataTableToolbar,
 } from "@/components/ui/data-table-toolbar";
-import { useDataTable, type DataTableColumnDef } from "@/hooks/use-data-table";
-import type { DataTableLabels } from "@/lib/data-table-labels";
+import {
+  useDataTable,
+  type DataTableColumnDef,
+} from "@/components/ui/use-data-table";
 
 import { orders, type Order } from "./orders";
 

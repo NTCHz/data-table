@@ -3,7 +3,23 @@
 // change, so React Compiler would cache stale sort, pin and size values.
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  columnLabel,
+  isMovable,
+  moveColumn,
+  pinStyle,
+  visibleColumns,
+} from "@/components/ui/data-table-columns";
 import { DataTableHeaderCell } from "@/components/ui/data-table-header";
+import { tableLabels } from "@/components/ui/data-table-labels";
+import {
+  CARD_GAP,
+  rowHeight,
+  tableTokens,
+  type DataTableAppearance,
+  type DataTableDensity,
+  type DataTableVariant,
+} from "@/components/ui/data-table-styles";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -28,23 +44,7 @@ import {
 import {
   resetColumnLayout,
   type DataTableInstance,
-} from "@/hooks/use-data-table";
-import {
-  columnLabel,
-  isMovable,
-  moveColumn,
-  pinStyle,
-  visibleColumns,
-} from "@/lib/data-table-columns";
-import { tableLabels } from "@/lib/data-table-labels";
-import {
-  CARD_GAP,
-  rowHeight,
-  tableTokens,
-  type DataTableAppearance,
-  type DataTableDensity,
-  type DataTableVariant,
-} from "@/lib/data-table-styles";
+} from "@/components/ui/use-data-table";
 import { cn } from "@/lib/utils";
 import {
   DndContext,

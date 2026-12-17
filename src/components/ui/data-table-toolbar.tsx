@@ -3,9 +3,9 @@
 // Compiler would cache a stale selection.
 
 import { Button } from "@/components/ui/button";
+import { tableLabels } from "@/components/ui/data-table-labels";
 import { Input } from "@/components/ui/input";
-import type { DataTableInstance } from "@/hooks/use-data-table";
-import { tableLabels } from "@/lib/data-table-labels";
+import type { DataTableInstance } from "@/components/ui/use-data-table";
 import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import { Search, X } from "lucide-react";

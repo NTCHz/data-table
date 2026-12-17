@@ -8,7 +8,10 @@ import {
   DataTableSearch,
   DataTableToolbar,
 } from "@/components/ui/data-table-toolbar";
-import { useDataTable, type DataTableColumnDef } from "@/hooks/use-data-table";
+import {
+  useDataTable,
+  type DataTableColumnDef,
+} from "@/components/ui/use-data-table";
 
 import { orders, type Order } from "./orders";
 

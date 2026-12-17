@@ -32,7 +32,7 @@ const text = `# data-table
 - Pass \`isLoading\` and \`error\` to \`DataTable\` instead of rendering your own spinner or message. Give it an \`aria-label\`.
 - Colour a row with \`rowClassName\` returning \`[--dt-tint:...]\`. A \`bg-*\` class on the row does not show.
 - To remember column order, widths, pins and visibility, pass a unique \`storageKey\` to \`useDataTable\`. Do not write your own localStorage code.
-- Translate built-in texts with \`meta: { labels }\` on \`useDataTable\`, typed as \`DataTableLabels\` from \`@/lib/data-table-labels\`. Do not edit the component files for it.
+- Translate built-in texts with \`meta: { labels }\` on \`useDataTable\`, typed as \`DataTableLabels\` from \`@/components/ui/data-table-labels\`. Do not edit the component files for it.
 - Right-align numbers with \`meta: { align: "end" }\` on the column.
 
 ## Guides
