@@ -21,7 +21,7 @@ const text = `# data-table
 ## Rules for agents
 
 - Install with \`npx shadcn@latest add ${REPO}/data-table\`. Pin a release with \`${REPO}/data-table#v${version}\`.
-- If the project has its own \`data-table.tsx\`, add \`--path src/components/data-table\`, or the CLI overwrites it.
+- Every file installs into \`components/ui/data-table/\`. Import from there, e.g. \`@/components/ui/data-table/data-table\` and \`@/components/ui/data-table/use-data-table\`.
 - It needs @tanstack/react-table v9. Installing upgrades v8 and breaks existing v8 tables; to keep them, install v9 under an npm alias (see the README). The v8 API is different: pinning uses \`start\` and \`end\`, not \`left\` and \`right\`.
 - Create the table with \`useDataTable\`, then pass it to \`DataTable\` and \`DataTableColumnToggle\`. Put \`DataTablePagination\` inside \`DataTable\` as its child. For a table without one, set \`manualPagination: true\`, or only ten rows show.
 - Inside a Card, pass \`framed={false}\` to \`DataTable\`.
@@ -32,7 +32,7 @@ const text = `# data-table
 - Pass \`isLoading\` and \`error\` to \`DataTable\` instead of rendering your own spinner or message. Give it an \`aria-label\`.
 - Colour a row with \`rowClassName\` returning \`[--dt-tint:...]\`. A \`bg-*\` class on the row does not show.
 - To remember column order, widths, pins and visibility, pass a unique \`storageKey\` to \`useDataTable\`. Do not write your own localStorage code.
-- Translate built-in texts with \`meta: { labels }\` on \`useDataTable\`, typed as \`DataTableLabels\` from \`@/components/ui/data-table-labels\`. Do not edit the component files for it.
+- Translate built-in texts with \`meta: { labels }\` on \`useDataTable\`, typed as \`DataTableLabels\` from \`@/components/ui/data-table/labels\`. Do not edit the component files for it.
 - Right-align numbers with \`meta: { align: "end" }\` on the column.
 
 ## Guides

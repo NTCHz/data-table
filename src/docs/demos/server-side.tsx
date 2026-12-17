@@ -1,9 +1,9 @@
-import { DataTable } from "@/components/ui/data-table";
-import { DataTablePagination } from "@/components/ui/data-table-pagination";
+import { DataTable } from "@/components/ui/data-table/data-table";
+import { DataTablePagination } from "@/components/ui/data-table/pagination";
 import {
   useDataTable,
   type DataTableColumnDef,
-} from "@/components/ui/use-data-table";
+} from "@/components/ui/data-table/use-data-table";
 import type { PaginationState, SortingState } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 

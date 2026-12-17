@@ -9,9 +9,9 @@ import {
   moveColumn,
   pinStyle,
   visibleColumns,
-} from "@/components/ui/data-table-columns";
-import { DataTableHeaderCell } from "@/components/ui/data-table-header";
-import { tableLabels } from "@/components/ui/data-table-labels";
+} from "@/components/ui/data-table/columns";
+import { DataTableHeaderCell } from "@/components/ui/data-table/header";
+import { tableLabels } from "@/components/ui/data-table/labels";
 import {
   CARD_GAP,
   rowHeight,
@@ -19,7 +19,11 @@ import {
   type DataTableAppearance,
   type DataTableDensity,
   type DataTableVariant,
-} from "@/components/ui/data-table-styles";
+} from "@/components/ui/data-table/styles";
+import {
+  resetColumnLayout,
+  type DataTableInstance,
+} from "@/components/ui/data-table/use-data-table";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -41,10 +45,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  resetColumnLayout,
-  type DataTableInstance,
-} from "@/components/ui/use-data-table";
 import { cn } from "@/lib/utils";
 import {
   DndContext,

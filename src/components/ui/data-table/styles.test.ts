@@ -1,4 +1,4 @@
-import { rowHeight, tableTokens } from "./data-table-styles";
+import { rowHeight, tableTokens } from "./styles";
 
 const token = (style: object, name: string) =>
   (style as Record<string, string>)[name];

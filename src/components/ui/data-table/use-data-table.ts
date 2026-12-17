@@ -1,4 +1,4 @@
-import type { DataTableLabels } from "@/components/ui/data-table-labels";
+import type { DataTableLabels } from "@/components/ui/data-table/labels";
 import {
   columnFacetingFeature,
   columnFilteringFeature,

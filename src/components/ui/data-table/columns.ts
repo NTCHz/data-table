@@ -2,7 +2,7 @@ import type {
   DataTableColumn,
   DataTableColumnDef,
   DataTableInstance,
-} from "@/components/ui/use-data-table";
+} from "@/components/ui/data-table/use-data-table";
 import { arrayMove } from "@dnd-kit/sortable";
 import type { RowData } from "@tanstack/react-table";
 import type { CSSProperties } from "react";

@@ -1,17 +1,17 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
-import { DataTablePagination } from "@/components/ui/data-table-pagination";
-import { selectColumn } from "@/components/ui/data-table-select-column";
+import { DataTable } from "@/components/ui/data-table/data-table";
+import { DataTablePagination } from "@/components/ui/data-table/pagination";
+import { selectColumn } from "@/components/ui/data-table/select-column";
 import {
   DataTableSearch,
   DataTableToolbar,
-} from "@/components/ui/data-table-toolbar";
+} from "@/components/ui/data-table/toolbar";
 import {
   useDataTable,
   type DataTableColumnDef,
-} from "@/components/ui/use-data-table";
+} from "@/components/ui/data-table/use-data-table";
 
 import { orders, type Order } from "./orders";
 

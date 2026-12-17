@@ -23,48 +23,59 @@
       ],
       "files": [
         {
-          "path": "src/components/ui/data-table.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/data-table/data-table.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/data-table.tsx"
         },
         {
-          "path": "src/components/ui/data-table-column-menu.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/data-table/column-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/column-menu.tsx"
         },
         {
-          "path": "src/components/ui/data-table-filter.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/data-table/filter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/filter.tsx"
         },
         {
-          "path": "src/components/ui/data-table-header.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/data-table/header.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/header.tsx"
         },
         {
-          "path": "src/components/ui/data-table-pagination.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/data-table/pagination.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/pagination.tsx"
         },
         {
-          "path": "src/components/ui/data-table-select-column.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/data-table/select-column.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/select-column.tsx"
         },
         {
-          "path": "src/components/ui/data-table-toolbar.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/data-table/toolbar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/toolbar.tsx"
         },
         {
-          "path": "src/components/ui/use-data-table.ts",
-          "type": "registry:ui"
+          "path": "src/components/ui/data-table/use-data-table.ts",
+          "type": "registry:ui",
+          "target": "@ui/data-table/use-data-table.ts"
         },
         {
-          "path": "src/components/ui/data-table-styles.ts",
-          "type": "registry:ui"
+          "path": "src/components/ui/data-table/styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/data-table/styles.ts"
         },
         {
-          "path": "src/components/ui/data-table-columns.ts",
-          "type": "registry:ui"
+          "path": "src/components/ui/data-table/columns.ts",
+          "type": "registry:ui",
+          "target": "@ui/data-table/columns.ts"
         },
         {
-          "path": "src/components/ui/data-table-labels.ts",
-          "type": "registry:ui"
+          "path": "src/components/ui/data-table/labels.ts",
+          "type": "registry:ui",
+          "target": "@ui/data-table/labels.ts"
         }
       ]
     }

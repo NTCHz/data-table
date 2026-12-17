@@ -9,18 +9,18 @@ import {
   movableNeighbour,
   moveColumn,
   resizeColumn,
-} from "@/components/ui/data-table-columns";
-import { tableLabels } from "@/components/ui/data-table-labels";
+} from "@/components/ui/data-table/columns";
+import { tableLabels } from "@/components/ui/data-table/labels";
+import type {
+  DataTableColumn,
+  DataTableInstance,
+} from "@/components/ui/data-table/use-data-table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type {
-  DataTableColumn,
-  DataTableInstance,
-} from "@/components/ui/use-data-table";
 import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import {

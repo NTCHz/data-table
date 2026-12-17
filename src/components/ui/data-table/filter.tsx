@@ -3,8 +3,12 @@
 // Compiler would cache stale filter values and counts.
 
 import { buttonVariants } from "@/components/ui/button";
-import { columnLabel } from "@/components/ui/data-table-columns";
-import { tableLabels } from "@/components/ui/data-table-labels";
+import { columnLabel } from "@/components/ui/data-table/columns";
+import { tableLabels } from "@/components/ui/data-table/labels";
+import {
+  filterKey,
+  type DataTableInstance,
+} from "@/components/ui/data-table/use-data-table";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -13,10 +17,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  filterKey,
-  type DataTableInstance,
-} from "@/components/ui/use-data-table";
 import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import { ListFilter } from "lucide-react";

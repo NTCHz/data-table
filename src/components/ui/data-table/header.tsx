@@ -2,7 +2,7 @@
 // TanStack column and header objects keep their identity while their getters
 // change, so React Compiler would cache stale sort, pin and size values.
 
-import { DataTableColumnMenu } from "@/components/ui/data-table-column-menu";
+import { DataTableColumnMenu } from "@/components/ui/data-table/column-menu";
 import {
   columnLabel,
   fitColumn,
@@ -11,13 +11,13 @@ import {
   moveColumn,
   pinStyle,
   resizeColumn,
-} from "@/components/ui/data-table-columns";
-import { tableLabels } from "@/components/ui/data-table-labels";
-import { TableHead } from "@/components/ui/table";
+} from "@/components/ui/data-table/columns";
+import { tableLabels } from "@/components/ui/data-table/labels";
 import type {
   DataTableHeader,
   DataTableInstance,
-} from "@/components/ui/use-data-table";
+} from "@/components/ui/data-table/use-data-table";
+import { TableHead } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { useSortable } from "@dnd-kit/sortable";
 import type { RowData } from "@tanstack/react-table";

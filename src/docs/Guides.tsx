@@ -35,9 +35,9 @@ export const Orders = ({ data }: { data: Order[] }) => {
 const IMPORTS = `import {
   DataTable,
   DataTableColumnToggle,
-} from "@/components/ui/data-table";
-import { DataTablePagination } from "@/components/ui/data-table-pagination";
-import { useDataTable, type DataTableColumnDef } from "@/components/ui/use-data-table";`;
+} from "@/components/ui/data-table/data-table";
+import { DataTablePagination } from "@/components/ui/data-table/pagination";
+import { useDataTable, type DataTableColumnDef } from "@/components/ui/data-table/use-data-table";`;
 
 export const Introduction: FC = () => (
   <article>
@@ -97,7 +97,7 @@ export const Installation: FC = () => (
     <CommandTabs args={ADD} />
     <P>
       This writes every file of the table, including the <C>useDataTable</C>{" "}
-      hook, into your <C>components/ui</C> folder, and installs{" "}
+      hook, into a <C>components/ui/data-table</C> folder, and installs{" "}
       <C>@tanstack/react-table</C> v9, <C>@dnd-kit/core</C>,{" "}
       <C>@dnd-kit/sortable</C>, <C>lucide-react</C> and the shadcn components
       the table uses.{" "}
@@ -109,20 +109,10 @@ export const Installation: FC = () => (
 
     <H2>If you already have a data table</H2>
     <P>
-      Two things can clash: a <C>data-table.tsx</C> of your own, which the CLI
-      would overwrite, and TanStack Table v8, which it would upgrade to v9. Run{" "}
-      <C>add</C> with <C>--dry-run</C> first to see the list of files. To keep
-      your own, install into another folder:
-    </P>
-    <CommandTabs args={`${ADD} --path src/components/data-table`} />
-    <P>
-      The shadcn files land there too. Where you already have one, such as{" "}
-      <C>button.tsx</C>, the table imports yours, so delete the copy. Import the
-      table and <C>use-data-table</C> from the new folder.
-    </P>
-    <P>
-      Still on v8? Keep it, and install v9 next to it under another name (npm
-      shown):
+      The table installs into <C>components/ui/data-table/</C>, so a{" "}
+      <C>data-table.tsx</C> of your own stays. It does upgrade TanStack Table v8
+      to v9. Still on v8? Keep it, and install v9 next to it under another name
+      (npm shown):
     </P>
     <Code
       code={`npm install @tanstack/react-table@^8
@@ -134,20 +124,20 @@ npm install @tanstack/react-table-v9@npm:@tanstack/react-table@^9`}
       ship to the browser until you move the old tables over.
     </P>
 
-    <H2>Upgrading from 0.6 or older</H2>
+    <H2>Upgrading from 0.7 or older</H2>
     <P>
-      Since 0.7 the hook and the helpers sit in <C>components/ui</C> with the
-      table, instead of <C>hooks</C> and <C>lib</C>. Add the new version, answer{" "}
-      <C>y</C>
-      for the <C>data-table*</C> files and <C>N</C> for the shadcn files you
-      edited, delete the old copies (in the folders your <C>components.json</C>{" "}
-      names), and import from <C>@/components/ui/use-data-table</C> and
-      <C>@/components/ui/data-table-labels</C>. If you had edited a file,
-      compare before you delete it.
+      Since 0.8 every file of the table sits in its own folder,{" "}
+      <C>components/ui/data-table/</C>, and the names lost their{" "}
+      <C>data-table-</C> prefix. Add the new version, delete the old copies, and
+      import from the new paths: <C>@/components/ui/data-table/data-table</C>,{" "}
+      <C>/pagination</C>, <C>/toolbar</C>, <C>/filter</C>, <C>/select-column</C>
+      , <C>/labels</C> and <C>/use-data-table</C>. If you had edited one of the
+      old files, compare before you delete it.
     </P>
     <Code
-      code={`npx shadcn@latest add "NTCHz/data-table/data-table#v0.7.0"
-rm src/hooks/use-data-table.ts src/lib/data-table-*.ts   # your old copies`}
+      code={`npx shadcn@latest add "NTCHz/data-table/data-table#v0.8.0"
+rm src/components/ui/data-table*.tsx src/components/ui/data-table-*.ts src/components/ui/use-data-table.ts   # from 0.7
+rm src/components/ui/data-table*.tsx src/hooks/use-data-table.ts src/lib/data-table-*.ts   # from 0.6 or older`}
     />
 
     <H2>3. Use it</H2>
@@ -160,7 +150,7 @@ rm src/hooks/use-data-table.ts src/lib/data-table-*.ts   # your old copies`}
 
     <H2>Pin a version</H2>
     <P>Add a release tag to install the same code every time:</P>
-    <CommandTabs args='add "NTCHz/data-table/data-table#v0.7.0"' />
+    <CommandTabs args='add "NTCHz/data-table/data-table#v0.8.0"' />
   </article>
 );
 
@@ -299,14 +289,14 @@ export const ApiReference: FC = () => (
     <H2>Your own colours</H2>
     <P>
       Variants and appearances are sets of <C>--dt-*</C> variables in{" "}
-      <C>data-table-styles.ts</C>. Add an entry there to make your own. To
+      <C>data-table/styles.ts</C>. Add an entry there to make your own. To
       change only the header, set <C>--table-header</C> to an opaque colour in
       your theme.
     </P>
 
     <H2>DataTableToolbar and DataTableSearch</H2>
     <P>
-      From <C>data-table-toolbar.tsx</C>. The toolbar shows its children, or{" "}
+      From <C>data-table/toolbar.tsx</C>. The toolbar shows its children, or{" "}
       <C>actions</C> while rows are selected. The search box sets{" "}
       <C>globalFilter</C>; with <C>manualFiltering</C>, control that state and
       send it to your server.
@@ -314,7 +304,7 @@ export const ApiReference: FC = () => (
 
     <H2>DataTableFilter</H2>
     <P>
-      From <C>data-table-filter.tsx</C>. Put one in the toolbar for each column
+      From <C>data-table/filter.tsx</C>. Put one in the toolbar for each column
       people filter by. It keeps the rows whose value is ticked. A column can
       still have its own <C>filterFn</C>, but this menu sets an array, so use
       one that accepts a list.
@@ -335,7 +325,7 @@ export const ApiReference: FC = () => (
 
     <H2>selectColumn</H2>
     <P>
-      From <C>data-table-select-column.tsx</C>. Call it once, outside the
+      From <C>data-table/select-column.tsx</C>. Call it once, outside the
       component, in your <C>columns</C>. Read the result with{" "}
       <C>table.getSelectedRowModel().rows</C>, or with{" "}
       <C>table.getSelectedRowIds()</C> when a server pages. Call{" "}

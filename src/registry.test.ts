@@ -21,3 +21,10 @@ it("declares everything the shipped files import", () => {
   expect(imported.length).toBeGreaterThan(0);
   expect(imported.filter(name => !declared.includes(name))).toEqual([]);
 });
+
+it("installs each file where its imports expect it", () => {
+  const misplaced = item.files.filter(
+    file => file.target !== file.path.replace("src/components/ui/", "@ui/")
+  );
+  expect(misplaced).toEqual([]);
+});

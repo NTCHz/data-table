@@ -5,8 +5,8 @@
 import {
   tableLabels,
   type DataTableLabels,
-} from "@/components/ui/data-table-labels";
-import type { DataTableInstance } from "@/components/ui/use-data-table";
+} from "@/components/ui/data-table/labels";
+import type { DataTableInstance } from "@/components/ui/data-table/use-data-table";
 import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";

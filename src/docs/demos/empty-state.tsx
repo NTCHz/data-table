@@ -1,8 +1,8 @@
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable } from "@/components/ui/data-table/data-table";
 import {
   useDataTable,
   type DataTableColumnDef,
-} from "@/components/ui/use-data-table";
+} from "@/components/ui/data-table/use-data-table";
 
 import type { Order } from "./orders";
 
